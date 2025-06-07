@@ -129,6 +129,7 @@ echo "Hello World!"
 
 We welcome contributions from students and collaborators.
 
+- Please read our [Code of Conduct](CONDUCT.md)
 - See [CONTRIBUTING.md](CONTRIBUTING.md)
 - Follow [Conventional Commits](https://www.conventionalcommits.org/)
 - Refer to open issues for available tasks
