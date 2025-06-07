@@ -12,6 +12,9 @@ venv/
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
+# Jupyter Notebook metadata noise
+*.nbconvert.ipynb
+
 # VS Code settings
 .vscode/
 *.code-workspace
