@@ -32,8 +32,6 @@ All types of contributions are encouraged and valued. See the [Table of Contents
   - [I Want To Contribute](#i-want-to-contribute)
   - [Reporting Bugs](#reporting-bugs)
   - [Suggesting Enhancements](#suggesting-enhancements)
-  - [Your First Code Contribution](#your-first-code-contribution)
-  - [Improving The Documentation](#improving-the-documentation)
 - [Styleguides](#styleguides)
   - [Code Style](#code-style)
   - [Commit Messages](#commit-messages)
@@ -125,18 +123,6 @@ Enhancement suggestions are tracked as [issues](https://gitup.uni-potsdam.de/sok
 - You may want to **include screenshots or screen recordings** which help you demonstrate the steps or point out the part which the suggestion is related to.
 - **Explain why this enhancement would be useful** to most Pandemic Traffic Footprint users. You may also want to point out the other projects that solved it better and which could serve as inspiration.
 
-### Your First Code Contribution
-
-<!-- TODO
-include Setup of env, IDE and typical getting started instructions?
--->
-
-### Improving The Documentation
-
-<!-- TODO
-Updating, improving and correcting the documentation
--->
-
 ## Styleguides
 
 ### Code Style
@@ -199,6 +185,7 @@ Closes #45
 - [ ] All tests pass locally.
 
 ## Join The Project Team
+
 <!-- TODO -->
 
 ## Contact
