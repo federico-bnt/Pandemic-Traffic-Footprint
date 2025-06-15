@@ -67,6 +67,10 @@ Insights and models are visualized through dashboards and reports. The system su
 
 ## UML Diagrams
 
+### Abstract Data Analysis Workflow
+
+![Abstract Data Analysis Workflow](img/UML_Abstract%20Data%20Analysis%20Workflow.png)
+
 ### Data Ingestion & Preprocessing
 
 ![Data Ingestion & Preprocessing](img/UML_Data_Preprocessing.png)
