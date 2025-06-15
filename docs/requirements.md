@@ -4,77 +4,64 @@ This document outlines the functional and non-functional requirements of our dat
 
 ## Functional Requirements
 
-This project develops a modular, reproducible data analysis workflow to assess the impact of COVID-19 lockdowns on traffic and air quality. It integrates heterogeneous datasets (weather, traffic, air quality), processes and enriches them, and performs statistical and predictive analysis to extract actionable insights.
+This project defines a structured and reproducible workflow for assessing the impact of COVID-19 lockdowns on urban traffic and air quality. The system ingests multiple heterogeneous data sources, performs preprocessing, integrates the datasets, and generates insights through exploratory analysis, statistical testing, and modeling.
 
-The functional requirements are grouped into six main components:
+The key functional components are:
 
 ---
 
 ### 1. Data Acquisition
 
-- Ingest weather data (TXT/CSV) from DWD station 399.
-- Ingest traffic data from Berlin Verkehrsdetektion system.
-- Ingest air quality measurements from Luftgütemessnetz Berlin.
-- Support multiple formats (CSV, TXT) and different structures.
+The system collects raw data from various sources:
+
+- Meteorological records
+- Traffic flow and speed observations
+- Air quality measurements
+
+All data are time-stamped and associated with geographical locations to enable alignment and comparison.
 
 ---
 
 ### 2. Preprocessing
 
-- **Validation**:
-  - Verify file integrity using checksums.
-  - Ensure UTF-8 encoding.
-  - Validate schema consistency (column names and data types).
-- **Cleaning**:
-  - Replace sentinel values (e.g., -9999.9) with `NULL`.
-  - Impute missing values using linear interpolation.
-  - Drop rows with >50% missing data.
-  - Detect and remove outliers (>3σ).
-- **Transformation**:
-  - Normalize units (e.g., mm → m, km/h → m/s).
-  - Parse timestamps and convert to UTC.
-  - Derive temporal features (e.g., weekday, hour bucket, lockdown phase).
+Each dataset is validated and cleaned to ensure consistency and usability. This includes:
+
+- Verifying file integrity and structure
+- Handling missing or erroneous entries
+- Standardizing formats and units
+- Deriving additional time-related features
 
 ---
 
 ### 3. Integration
 
-- Join weather and air quality data on timestamp and location.
-- Left join traffic data using time and geocode.
-- Assess join completeness and log if the join rate is <80%.
-- Enrich dataset with station/detector geolocation and contextual metadata.
+The validated datasets are joined based on time and location to create a unified dataset. Additional contextual information such as lockdown phases and geographic metadata is included to enrich the dataset.
 
 ---
 
-### 4. Exploratory & Statistical Analysis
+### 4. Exploratory Analysis
 
-- Compute phase-based summaries (pre-, during-, post-lockdown).
-- Visualize trends (e.g., NO₂ vs traffic volume).
-- Generate correlation matrices across weather, traffic, and pollution data.
-- Perform hypothesis testing:
-  - Paired t-tests, ANOVA, and Chi-square tests.
-  - Phase-based comparison of mobility and pollution levels.
+The unified dataset is explored to identify trends and relationships across traffic, pollution, and weather. This includes:
 
----
-
-### 5. Modeling & Interpretation
-
-- Time-series decomposition (STL) for traffic patterns.
-- Train SARIMAX models for pollution and traffic forecasting.
-- Use Prophet as a fallback if SARIMAX fails to validate.
-- Analyze spatial-temporal trends:
-  - Identify traffic congestion and pollution hotspots.
-  - Study weather–pollution interactions.
+- Phase-based summaries
+- Visual comparisons across time
+- Correlation analyses
 
 ---
 
-### 6. Output & Reporting
+### 5. Statistical Testing and Modeling
 
-- Export final integrated dataset to Parquet format.
-- Generate interactive dashboards and “what-if” lockdown scenarios.
-- Compile results in a reproducible Jupyter Book report.
-- Export model artifacts and GIS-ready data.
-- Include feedback loop for stakeholder input and revision.
+The workflow applies statistical methods to validate hypotheses about the effect of lockdowns. Time-series models are fitted to capture temporal dynamics and to isolate the impact of external factors like policy changes or weather conditions.
+
+---
+
+### 6. Output and Reporting
+
+Insights and models are visualized through dashboards and reports. The system supports:
+
+- Reproducible analysis documentation
+- Export of cleaned datasets and model artifacts
+- Scenario-based visual exploration for decision-makers
 
 ---
 
