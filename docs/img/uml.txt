@@ -1,0 +1,174 @@
+@startuml Data_Ingestion_and_Preprocessing
+title Data Ingestion & Preprocessing Workflow
+
+|"Data Ingestion"|
+start
+:Read Weather data (CSV/TXT) from DWD (station 399);
+note right
+  Files:
+  - produkt_air_temperature_399_akt.txt
+  - produkt_precipitation_399_akt.txt
+  - produkt_sun_399_akt.txt
+  - produkt_wind_399_akt.txt
+end note
+:Read Traffic data (CSV) from Berlin Verkehrsdetektion;
+note right
+  Fields: detid_15, tag, stunde, qualitaet,
+  q_kfz_det_hr, q_pkw_det_hr, q_lkw_det_hr,
+  v_kfz_det_hr, v_pkw_det_hr, v_lkw_det_hr
+end note
+:Read Air Quality data (CSV) from Luftgütemessnetz;
+note right
+  Pollutants: PM10, PM2.5, NO₂, NO, NOₓ, O₃, CO
+end note
+:Log file loads and record counts;
+
+|"Preprocessing - Validation"|
+:Compute and verify checksum for each file;
+if (checksum OK?) then (yes)
+  :Validate UTF-8 encoding;
+  if (encoding OK?) then (yes)
+    :Check schema (columns, types);
+    if (schema OK?) then (yes)
+      :Flag low-quality traffic (qualitaet < 0.75);
+    else (no)
+      :Log schema mismatch errors;
+      stop
+    endif
+  else (no)
+    :Log encoding errors;
+    stop
+  endif
+else (no)
+  :Log file corruption;
+  stop
+endif
+
+|"Preprocessing - Cleaning"|
+:Replace missing codes (e.g., -9999.9→NULL);
+:Impute missing weather values (linear interpolation);
+:If missing >50% per row then drop row;
+:Detect outliers (>3σ from mean) and remove;
+if (many outliers?) then (yes)
+  note right: Notify data owner to review
+endif
+
+|"Preprocessing - Transformation"|
+:Convert units (mm→m, km/h→m/s, minutes→seconds);
+:Parse tag+stunde → timestamp; convert to UTC;
+:Derive features: weekday, hour_bucket, month;
+
+|"Preprocessing - Enrichment"|
+:Map station & detector IDs to geocoordinates;
+:Lookup lockdown phases (pre/during/post) by date;
+:Aggregate raw observations to hourly grid;
+
+|"Integration"|
+:Merge Weather & AirQuality on timestamp & location;
+:Left join Traffic on timestamp & segment geocode;
+:Assess join completeness;
+if (join rate < 80%?) then (yes)
+  :Log low join rate warning;
+endif
+
+|"Output"|
+:Write cleaned & merged dataset to Parquet;
+if (write fails?) then (yes)
+  :Retry write up to 3 times;
+  if (still fails?) then (yes)
+    :Log critical error and alert;
+    stop
+  endif
+endif
+stop
+@enduml
+
+
+
+
+@startuml Analysis_Reporting
+title Analysis & Reporting Workflow (COVID-Lockdown Impact Study)
+
+|Exploratory Analysis|
+start
+:Load cleaned dataset;
+note right: Verified features:\n• Traffic counts/speeds\n• Pollutant concentrations\n• Weather measurements\n• Lockdown period flags
+
+partition "Initial Exploration" {
+  :Compute phase-wise summaries (pre/during/post-lockdown);
+  :Plot comparative time series:
+  • Traffic volume vs NO₂ levels
+  • Speed distribution shifts;
+  :Generate correlation matrix:
+  Weather vs Traffic vs Pollution;
+  if (Missing values?) then (yes)
+    :Apply phase-specific imputation;
+  else (no)
+  endif
+}
+
+|Statistical Testing|
+partition "Hypothesis Validation" {
+  :Paired t-tests:
+  • Pre-vs-during lockdown traffic
+  • Weekday patterns changes;
+  :ANOVA: 
+  Pollutant differences across phases;
+  :Chi-square: 
+  Precipitation vs high-PM10 events;
+  if (Non-significant results?) then (yes)
+    :Document null findings;
+  endif
+}
+
+|Advanced Modeling|
+partition "Time-Series Analysis" {
+  :STL decomposition:
+  Traffic seasonal patterns;
+  :Fit SARIMAX models:
+  • Pollution ~ Weather + Lockdown
+  • Traffic ~ Lockdown + Mobility;
+  if (Model validation fails?) then (yes)
+    :Switch to Prophet framework;
+  endif
+}
+
+|Spatial-Temporal Analysis|
+fork
+  :Hotspot detection:
+  • Traffic congestion zones
+  • Pollution exceedance areas;
+fork again
+  :Mobility shift analysis:
+  Peak-hour redistribution;
+fork again
+  :Weather interaction:
+  Wind direction vs pollution spread;
+end fork
+
+|Impact Visualization|
+partition "Lockdown Focus" {
+  :Create phase-comparison dashboards:
+  • Traffic heatmaps by hour
+  • Pollutant violin plots;
+  :Annotate plots with policy dates;
+  :Generate interactive scenarios:
+  "What-if" no-lockdown projections;
+}
+
+|Reporting|
+partition "Reproducible Outputs" {
+  :Compile Jupyter Book report:
+  • Statistical results
+  • Model diagnostics
+  • Policy implications;
+  :Export:
+  • Model artifacts (pickle)
+  • GIS-ready hotspot data;
+  if (Stakeholder review?) then (yes)
+    :Integrate feedback loop;
+  endif
+}
+
+stop
+@enduml
