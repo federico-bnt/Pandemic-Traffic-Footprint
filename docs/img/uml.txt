@@ -1,3 +1,78 @@
+@startuml
+title Abstract Data Analysis Workflow (COVID-19 Impact Study)
+
+start
+
+:Ingest Datasets;
+note right
+  - Weather (DWD)
+  - Traffic (Verkehrsdetektion)
+  - Air Quality (Luftgütemessnetz)
+end note
+
+:Validate & Clean Data;
+note right
+  - Check integrity & quality
+  - Handle missing/outlier values
+end note
+
+:Transform & Enrich Data;
+note right
+  - Standardize units/timestamps
+  - Add features (e.g., hour, weekday)
+  - Map geolocations, lockdown phases
+end note
+
+:Integrate Datasets;
+note right
+  - Merge by time/location
+end note
+
+:Output Cleaned Data;
+note right
+  - Store merged dataset
+end note
+
+:Exploratory Analysis;
+note right
+  - Summarize & visualize trends
+  - Correlation analysis
+end note
+
+:Statistical Testing;
+note right
+  - Compare pre/during/post lockdown
+  - Test for significant differences
+end note
+
+:Modeling & Time-Series Analysis;
+note right
+  - Decompose patterns
+  - Predict with time-series models
+end note
+
+:Spatial & Temporal Analysis;
+note right
+  - Identify hotspots
+  - Analyze mobility shifts
+end note
+
+:Visualization & Dashboards;
+note right
+  - Interactive plots
+  - Annotate with policy dates
+end note
+
+:Reporting & Export;
+note right
+  - Compile report
+  - Export results
+end note
+
+stop
+@enduml
+
+
 @startuml Data_Ingestion_and_Preprocessing
 title Data Ingestion & Preprocessing Workflow
 
@@ -21,62 +96,63 @@ end note
 note right
   Pollutants: PM10, PM2.5, NO₂, NO, NOₓ, O₃, CO
 end note
-:Log file loads and record counts;
+:Log ingestion summary (rows, filesize);
 
 |"Preprocessing - Validation"|
-:Compute and verify checksum for each file;
-if (checksum OK?) then (yes)
-  :Validate UTF-8 encoding;
-  if (encoding OK?) then (yes)
-    :Check schema (columns, types);
-    if (schema OK?) then (yes)
-      :Flag low-quality traffic (qualitaet < 0.75);
-    else (no)
-      :Log schema mismatch errors;
-      stop
-    endif
+:Verify file checksums & encoding;
+if (checksum & encoding OK?) then (yes)
+  :Validate schemas & types;
+  if (schema OK?) then (yes)
+    :Flag low-quality traffic (qualitaet < 0.75);
   else (no)
-    :Log encoding errors;
+    note right: Schema mismatch logged
+    :Send alert to data team;
     stop
   endif
 else (no)
-  :Log file corruption;
+  note right: Corrupted or invalid files
+  :Log error and notify admin;
   stop
 endif
 
 |"Preprocessing - Cleaning"|
-:Replace missing codes (e.g., -9999.9→NULL);
-:Impute missing weather values (linear interpolation);
-:If missing >50% per row then drop row;
-:Detect outliers (>3σ from mean) and remove;
-if (many outliers?) then (yes)
-  note right: Notify data owner to review
+:Convert missing codes (e.g., -9999.9→NULL);
+:Impute weather gaps (linear interp.);
+if (rows >50% missing?) then (yes)
+  :Drop row;
+  note right: Too many missing values
+endif
+:Remove outliers (>3σ per var);
+if (outlier rate >5%?) then (yes)
+  :Log high outlier rate;
+  note right: Review cleaning thresholds
 endif
 
 |"Preprocessing - Transformation"|
-:Convert units (mm→m, km/h→m/s, minutes→seconds);
-:Parse tag+stunde → timestamp; convert to UTC;
-:Derive features: weekday, hour_bucket, month;
+:Convert units (mm→m, km/h→m/s);
+:Parse tag+stunde→timestamp; to UTC;
+:Derive features (weekday, month, phase);
 
 |"Preprocessing - Enrichment"|
-:Map station & detector IDs to geocoordinates;
-:Lookup lockdown phases (pre/during/post) by date;
-:Aggregate raw observations to hourly grid;
+:Spatial join IDs→coordinates;
+:Tag lockdown phases via lookup;
+:Aggregate to hourly grid, fill gaps;
 
 |"Integration"|
-:Merge Weather & AirQuality on timestamp & location;
-:Left join Traffic on timestamp & segment geocode;
-:Assess join completeness;
-if (join rate < 80%?) then (yes)
-  :Log low join rate warning;
+:Join Weather & AirQuality on time & location;
+:Left join Traffic data;
+:Compute join rates;
+if (join rate <80%?) then (yes)
+  :Log warning; note missing segments;
 endif
 
 |"Output"|
-:Write cleaned & merged dataset to Parquet;
-if (write fails?) then (yes)
-  :Retry write up to 3 times;
+:Export merged dataset to Parquet;
+if (export fails?) then (yes)
+  :Retry up to 3 times;
   if (still fails?) then (yes)
-    :Log critical error and alert;
+    :Log critical error;
+    :Send critical alert;
     stop
   endif
 endif
@@ -85,90 +161,87 @@ stop
 
 
 
+@startuml Analysis_and_Reporting
+title Analysis & Reporting Workflow
 
-@startuml Analysis_Reporting
-title Analysis & Reporting Workflow (COVID-Lockdown Impact Study)
-
-|Exploratory Analysis|
+|"Exploratory Analysis"|
 start
 :Load cleaned dataset;
-note right: Verified features:\n• Traffic counts/speeds\n• Pollutant concentrations\n• Weather measurements\n• Lockdown period flags
+note right
+  Integrity checks:
+  - No nulls in key vars
+  - Phase labels valid (pre, during, post)
+  - Temporal continuity
+end note
+:Compute summary stats per phase (mean, median, IQR);
+:Generate distribution histograms;
+:Plot time-series for traffic & pollutant levels;
+if (NA values detected?) then (yes)
+  :Log missing data counts;
+  :Decide on imputation vs exclusion;
+endif
 
-partition "Initial Exploration" {
-  :Compute phase-wise summaries (pre/during/post-lockdown);
-  :Plot comparative time series:
-  • Traffic volume vs NO₂ levels
-  • Speed distribution shifts;
-  :Generate correlation matrix:
-  Weather vs Traffic vs Pollution;
-  if (Missing values?) then (yes)
-    :Apply phase-specific imputation;
-  else (no)
+|"Statistical Testing"|
+partition "Hypothesis Tests" {
+  :T-test pre vs during traffic volumes;
+  if (test error?) then (yes)
+    note right: Logging test exception
+    :Skip to next test;
+  endif
+  :ANOVA PM10 levels across phases;
+  if (ANOVA fails?) then (yes)
+    :Log error; fallback to non-parametric test;
+  endif
+  :Chi-square test rain vs high pollution;
+  if (p-value > α) then (yes)
+    note right: Non-significant result
+    :Document finding;
   endif
 }
 
-|Statistical Testing|
-partition "Hypothesis Validation" {
-  :Paired t-tests:
-  • Pre-vs-during lockdown traffic
-  • Weekday patterns changes;
-  :ANOVA: 
-  Pollutant differences across phases;
-  :Chi-square: 
-  Precipitation vs high-PM10 events;
-  if (Non-significant results?) then (yes)
-    :Document null findings;
+|"Time-Series Modeling"|
+partition "Modeling" {
+  :Seasonal decomposition (trend, season, resid);
+  :Fit ARIMA/SARIMAX using AIC/BIC;
+  note right: Automated order selection
+  if (model non-convergent?) then (yes)
+    note right: Convergence issue detected
+    :Adjust parameters or switch to ETS;
+  endif
+  :Cross-validation (rolling window);
+  if (RMSE > threshold) then (yes)
+    :Hyperparameter tuning;
+    note right: Record each tuning iteration
   endif
 }
 
-|Advanced Modeling|
-partition "Time-Series Analysis" {
-  :STL decomposition:
-  Traffic seasonal patterns;
-  :Fit SARIMAX models:
-  • Pollution ~ Weather + Lockdown
-  • Traffic ~ Lockdown + Mobility;
-  if (Model validation fails?) then (yes)
-    :Switch to Prophet framework;
-  endif
-}
-
-|Spatial-Temporal Analysis|
+|"Advanced Analytics"|
 fork
-  :Hotspot detection:
-  • Traffic congestion zones
-  • Pollution exceedance areas;
+  :Granger causality (weather→pollution);
+  note right: Check significance of lags
 fork again
-  :Mobility shift analysis:
-  Peak-hour redistribution;
+  :K-means clustering of hourly profiles;
+  note right: Use elbow method for K
 fork again
-  :Weather interaction:
-  Wind direction vs pollution spread;
+  :PCA for dimensionality reduction;
+  note right: Retain components ≥90% variance
 end fork
 
-|Impact Visualization|
-partition "Lockdown Focus" {
-  :Create phase-comparison dashboards:
-  • Traffic heatmaps by hour
-  • Pollutant violin plots;
-  :Annotate plots with policy dates;
-  :Generate interactive scenarios:
-  "What-if" no-lockdown projections;
-}
-
-|Reporting|
-partition "Reproducible Outputs" {
-  :Compile Jupyter Book report:
-  • Statistical results
-  • Model diagnostics
-  • Policy implications;
-  :Export:
-  • Model artifacts (pickle)
-  • GIS-ready hotspot data;
-  if (Stakeholder review?) then (yes)
-    :Integrate feedback loop;
+|"Visualization"|
+partition "Static Charts" {
+  :Create annotated plots with lockdown markers;
+  if (chart error?) then (yes)
+    :Log chart generation error;
+    :Proceed without chart;
   endif
 }
-
+partition "Interactive Dashboard" {
+  :Build Plotly Dash app;
+  note right: Includes filters & drill-downs
+  if (deployment fails?) then (yes)
+    :Log dashboard error;
+    :Serve static HTML fallback;
+  endif
+}
 stop
 @enduml
