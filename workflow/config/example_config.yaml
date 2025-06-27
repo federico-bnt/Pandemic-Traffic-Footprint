@@ -1,0 +1,3 @@
+# Snakemake configuration file example
+
+output_file: "../results/hello.txt"
