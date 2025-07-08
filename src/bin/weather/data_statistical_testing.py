@@ -82,3 +82,19 @@ def run_all_t_and_cohens(comparisons, variables):
             res = perform_t_and_cohens(g1, g2, var, n1, n2)
             all_results.append(res)
     return all_results
+
+
+def save_summary(summary_df, phenomenon):
+    """
+    Saves a summary DataFrame to the directory with the phenomenon as prefix.
+
+    Parameters
+    ----------
+    summary_df : pd.DataFrame
+        The summary DataFrame to save.
+    phenomenon : str
+        The phenomenon prefix (e.g., 'air', 'precipitation', 'wind_speed').
+    """
+    file_name = f"../results/weather_eda/{phenomenon}_t_and_cohens_summary.csv"
+    summary_df.to_csv(file_name, index=False)
+    print(f"\nSummary saved to {file_name}")
