@@ -5,6 +5,9 @@ configfile: "config/example_config.yaml"
 
 # Include rule files
 include: "rules/example_rule.smk"
+include: "workflow/rules/air_quality.smk"
+include: "workflow/rules/traffic.smk"
+include: "workflow/rules/weather.smk"
 
 # Use the config value in the rule
 rule all:
