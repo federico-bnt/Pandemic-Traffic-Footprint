@@ -95,6 +95,6 @@ def save_summary(summary_df, phenomenon):
     phenomenon : str
         The phenomenon prefix (e.g., 'air', 'precipitation', 'wind_speed').
     """
-    file_name = f"../results/weather_eda/{phenomenon}_t_and_cohens_summary.csv"
+    file_name = f"../../../results/weather_eda/{phenomenon}_t_and_cohens_summary.csv"
     summary_df.to_csv(file_name, index=False)
     print(f"\nSummary saved to {file_name}")
