@@ -1,12 +1,24 @@
+"""
+Traffic data visualization script.
+
+This script generates trend and speed plots for key traffic attributes
+across three years and saves the figures.
+"""
 import argparse
 import pandas as pd
 import matplotlib.pyplot as plt
 import os
 import sys
-sys.path.append('../src/bin/traffic')
-from traffic import plot_attribute_trend
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../src')))
+from traffic.traffic import plot_attribute_trend
 
-def run():
+def run_visualization():
+    """
+    Visualize traffic data trends and speeds.
+
+    Loads cleaned data for three years and generates comparative plots
+    for key traffic attributes.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument('--inputs', nargs=3, required=True)
     parser.add_argument('--years', nargs=3, type=int, required=True)
@@ -33,4 +45,4 @@ def run():
         plt.close()
 
 if __name__ == "__main__":
-    run()
+    run_visualization()

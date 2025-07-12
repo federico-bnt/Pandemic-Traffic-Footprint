@@ -1,3 +1,8 @@
+"""
+Traffic data utility functions.
+
+Provides functions for loading, preparing, and visualizing Berlin traffic data.
+"""
 import pandas as pd
 import os
 

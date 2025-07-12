@@ -1,9 +1,31 @@
+"""
+Traffic data preprocessing script.
+
+This script cleans and preprocesses raw traffic data, handling missing values,
+type conversions, and column renaming for downstream analysis.
+"""
 import argparse
 import pandas as pd
 import numpy as np
 import os
 
 def preprocess(df):
+    """
+    Preprocess a traffic DataFrame.
+
+    Cleans the DataFrame by renaming columns, converting types,
+    and removing missing or infinite values.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Raw traffic data.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Cleaned traffic data.
+    """
     # Aliases for temporal columns
     if 'tag' in df.columns:
         df['day'] = df['tag']
@@ -17,7 +39,12 @@ def preprocess(df):
     df = df.dropna()
     return df
 
-def run():
+def run_preprocess():
+    """
+    Run preprocessing on a traffic data file.
+
+    Loads the input CSV, applies preprocessing, and saves the cleaned data.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument('--input', required=True)
     parser.add_argument('--output', required=True)
@@ -28,4 +55,4 @@ def run():
     df.to_csv(args.output, index=False)
 
 if __name__ == "__main__":
-    run()
+    run_preprocess()
