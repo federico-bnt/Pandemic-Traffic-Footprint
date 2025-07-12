@@ -1,9 +1,21 @@
+"""
+Traffic data analysis script.
+
+This script compares key traffic attributes across three years,
+computes percentage changes, and outputs a summary CSV.
+"""
 import argparse
 import pandas as pd
 import csv
 import os
 
-def run():
+def run_analysis():
+    """
+    Analyze traffic data across three years.
+
+    Loads cleaned data for three years, computes attribute changes,
+    and writes the results to a CSV file.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument('--inputs', nargs=3, required=True)
     parser.add_argument('--output', required=True)
@@ -28,4 +40,4 @@ def run():
         writer.writerows(results)
 
 if __name__ == "__main__":
-    run()
+    run_analysis()
