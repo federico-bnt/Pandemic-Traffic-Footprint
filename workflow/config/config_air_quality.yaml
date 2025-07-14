@@ -1,0 +1,40 @@
+# Air Quality Data Processing Configuration
+# All paths are relative to the workflow directory
+
+# Environment setup
+conda_env: "../environment.yml"
+
+# Input data paths
+raw_data_dir: "../data/raw/air_quality"
+processed_data_dir: "../data/processed/air_quality"
+
+# Output paths
+results_dir: "../results/air_quality_eda"
+plots_dir: "../results/air_quality_eda/plots"
+logs_dir: "logs"
+
+# Test configuration
+test_dir: "../tests/air_quality"
+
+# Processing parameters
+chunk_size: 10000 # For large file processing
+memory_limit: "8GB" # Memory limit for processing
+threads: 4 # Number of threads for parallel processing
+
+# File patterns
+raw_file_pattern: "*.csv"
+processed_file_name: "processed_air_quality_data.csv"
+
+# Output files
+summary_stats_file: "summary_statistics.csv"
+quality_report_file: "analysis_summary_report.md"
+correlation_matrix_file: "correlation_matrix.csv"
+
+# Visualization settings
+plot_formats: ["png", "pdf"]
+plot_dpi: 300
+figure_size: [12, 8]
+
+# Quality thresholds
+min_data_completeness: 0.8 # Minimum 80% data completeness
+max_outlier_percentage: 0.05 # Maximum 5% outliers allowed

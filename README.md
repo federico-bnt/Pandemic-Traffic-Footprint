@@ -2,7 +2,7 @@
 
 ## Weather, Mobility and Air Quality in Berlin Before, During and After COVID-19
 
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 This project explores how the COVID-19 pandemic affected traffic volume and air quality in Berlin, using open urban data sources from 2018, 2021, and 2024.
 
 ---
@@ -21,8 +21,11 @@ The project is conducted as part of the Research Software Engineering (RSE) cour
 - Correlate traffic with measured pollutant levels (PM, NOx, O₃, etc.)
 - Investigate how weather modulates pollution/traffic relationships
 
-**Date of Creation:**  
-June 2025
+**Date of Project Initialization:**  
+June 7th 2025
+
+**Date of Project Completion:**  
+July 20th 2025
 
 ---
 
@@ -55,7 +58,19 @@ data/
 ├── processed/           # Cleaned and aligned datasets
 
 src/
-├── bin/                 # Entry-point scripts
+├── air_quality/         # Air quality processing modules
+├── traffic/             # Traffic data processing modules
+├── weather/             # Weather data processing modules
+└── utils.py             # Shared utility functions
+
+workflow/
+├── Snakefile           # Master workflow orchestrator
+├── rules/              # Modular Snakemake subworkflows
+│   ├── air_quality.smk # Air quality data processing
+│   ├── traffic.smk     # Traffic data processing
+│   └── weather.smk     # Weather data processing
+├── config/             # Configuration files
+└── logs/               # Workflow execution logs
 
 notebooks/               # Jupyter notebooks
 results/                 # Figures, plots etc.
@@ -69,41 +84,81 @@ docs/                    # Project documentation
 
 ### Prerequisites
 
-- Python ≥ 3.10
-- Recommended: conda or virtualenv
+- **Python ≥ 3.11** (managed via conda)
+- **Conda or Mamba** for environment management
+- **Git** for version control
 
-### Required Libraries
+### Environment Setup
 
-See `requirements.txt` for exact versions.
-
-- pandas
-- matplotlib / seaborn
-- numpy
-- jupyter
-
-### Instructions
+The project uses conda for dependency management via `environment.yml`:
 
 ```bash
+# Clone the repository
 git clone https://gitup.uni-potsdam.de/sokolovski/pandemic-traffic-footprint.git
 cd pandemic-traffic-footprint
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+
+# Create and activate conda environment
+conda env create -f environment.yml
+conda activate ptf_env
+
+# Verify installation
+python --version  # Should show Python 3.11.x
+snakemake --version  # Should show Snakemake version
 ```
+
+### Dependencies Included
+
+The conda environment includes:
+
+- **Core Libraries**: pandas, numpy, matplotlib, seaborn
+- **Workflow Management**: snakemake
+- **Jupyter Support**: ipykernel
+- **Python 3.11** with optimized performance
 
 ---
 
 ## 5. Usage
 
-### Example Notebooks
+### Snakemake Workflows
 
-- `01-eda.ipynb`...
+The project includes modular Snakemake workflows for reproducible data processing:
 
-### Example CLI Command
+#### Air Quality Subworkflow
+
+Process air quality data through preprocessing, analysis, and visualization:
 
 ```bash
-echo "Hello World!"
+# Ensure conda environment is activated
+conda activate ptf_env
+
+# Run complete air quality workflow
+cd workflow
+snakemake --snakefile rules/air_quality.smk \
+          --configfile config/config_air_quality.yaml \
+          --cores 4 \
+          --use-conda
+
+# Run specific steps
+snakemake --snakefile rules/air_quality.smk run_tests                 # Run tests only
+snakemake --snakefile rules/air_quality.smk preprocess_air_quality    # Preprocessing only
+snakemake --snakefile rules/air_quality.smk analyze_air_quality       # Analysis only
+snakemake --snakefile rules/air_quality.smk visualize_air_quality     # Visualizations only
 ```
+
+#### Workflow Features
+
+- **Automated Testing**: Runs pytest before processing to ensure code quality
+- **Modular Design**: Separate rules for preprocessing, analysis, and visualization
+- **Conda Integration**: Uses `environment.yml` for dependency management
+- **Comprehensive Logging**: All steps logged to `workflow/logs/`
+- **Quality Checks**: Built-in data quality validation
+- **Resource Management**: Configurable memory and thread allocation
+
+### Pre-Processing & EDA Notebooks
+
+- `air_EDA.ipynb` - Air quality exploratory data analysis
+- `Traffic Dataset Analysis.ipynb` - Traffic data exploration
+- `weather_data_analysis.ipynb` - Weather data analysis
 
 ---
 
@@ -119,9 +174,14 @@ echo "Hello World!"
 
 - All code is modular and tracked via Git
 - Processing scripts use fixed seeds where applicable
+- **Snakemake Workflows**: Reproducible data processing pipelines with dependency tracking
+- **Conda Environments**: Consistent dependency management via `environment.yml`
+- **Automated Testing**: pytest integration ensures code quality before processing
+- **Configuration Management**: YAML-based configuration for all workflows
 - For full reproducibility:
-  - Use `requirements.txt`
-  - Run scripts in order via Snakemake pipeline
+  - Use `environment.yml` for conda environment setup
+  - Run workflows via Snakemake pipeline: `snakemake --use-conda --cores 4`
+  - Execute test scripts to validate workflow functionality
 
 ---
 
