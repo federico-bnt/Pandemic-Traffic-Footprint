@@ -48,34 +48,26 @@ July 20th 2025
 
 ## 3. Project Structure
 
+The project follows a standardized layout to ensure clarity, reproducibility, and ease of maintenance. Key directories are organized by their function.
+
 ```bash
-data/
-├── raw/
-│   ├── weather/         # Berlin climate data
-│   ├── traffic/         # Berlin traffic data
-│   └── air_quality/     # Berlin air quality data
-├── metadata/            # XLSX with sensor/station metadata
-├── processed/           # Cleaned and aligned datasets
-
-src/
-├── air_quality/         # Air quality processing modules
-├── traffic/             # Traffic data processing modules
-├── weather/             # Weather data processing modules
-└── utils.py             # Shared utility functions
-
-workflow/
-├── Snakefile           # Master workflow orchestrator
-├── rules/              # Modular Snakemake subworkflows
-│   ├── air_quality.smk # Air quality data processing
-│   ├── traffic.smk     # Traffic data processing
-│   └── weather.smk     # Weather data processing
-├── config/             # Configuration files
-└── logs/               # Workflow execution logs
-
-notebooks/               # Jupyter notebooks
-results/                 # Figures, plots etc.
-tests/                   # Unit tests
-docs/                    # Project documentation
+.
+├── .gitlab/             # GitLab CI/CD and merge request templates
+├── archive/             # Stores outputs from initial exploratory analysis and data pre-processing
+├── data/                # Project data, separated into raw, processed (Dynamic Snakemake Outputs), and metadata
+├── docs/                # Project documentation, requirements, and diagrams
+├── literature/          # Reviewed papers and relevant literature
+├── notebooks/           # Jupyter notebooks for exploratory data analysis (EDA)
+├── results/             # Dynamic Snakemake Outputs of the reproducible pipeline (plots, reports)
+├── src/                 # Modular Python source code for the pipeline
+├── tests/               # Unit and integration tests for the source code
+├── workflow/            # Snakemake workflow definition and configuration
+├── .gitignore           # Specifies files and directories to be ignored by Git
+├── CONDUCT.md           # Code of Conduct for contributors
+├── CONTRIBUTING.md      # Guidelines for contributing to the project
+├── environment.yml      # Conda environment definition for reproducibility
+├── LICENSE              # Project software license
+└── README.md            # This file: project overview
 ```
 
 ---
@@ -198,34 +190,34 @@ We welcome contributions from students and collaborators.
 
 ## 9. License
 
-**License:** CC-BY-4.0 for data, MIT for code components  
+**License:** CC-BY-4.0 for data, MIT for code components
 Full license info: [LICENSE](LICENSE)
 
 ---
 
 ## 10. Citation
 
-> Ilia Sokolovskiy, Elisa Haxhillazi, Federico Bonato.  
-> _Pandemic Traffic Footprint: Weather, Mobility and Air Quality in Berlin Before, During and After COVID-19._  
+> Ilia Sokolovskiy, Elisa Haxhillazi, Federico Bonato.
+> _Pandemic Traffic Footprint: Weather, Mobility and Air Quality in Berlin Before, During and After COVID-19._
 > RSE Course Project, University of Potsdam, 2025.
 
 ---
 
 ## 11. Contact
 
-**Ilia Sokolovskiy**  
-MSc Data Science student  
-University of Potsdam  
+**Ilia Sokolovskiy**
+MSc Data Science student
+University of Potsdam
 ilia.sokolovskiy@uni-potsdam.de
 
-**Elisa Haxhillazi**  
-MSc Data Science student  
-University of Potsdam  
+**Elisa Haxhillazi**
+MSc Data Science student
+University of Potsdam
 elisa.haxhillazi@uni-potsdam.de
 
-**Federico Bonato**  
-MSc Data Science student  
-University of Potsdam  
+**Federico Bonato**
+MSc Data Science student
+University of Potsdam
 federico.bonato@uni-potsdam.de
 
 ---
@@ -235,3 +227,7 @@ federico.bonato@uni-potsdam.de
 - RSE Course Team: Prof. Dr. Anna-Lena Lamprecht, MSc. Akshay Devkate, MSc. Sebastian Müller
 - Data sources: DWD, Verkehrs­informations­zentrale (VIZ) Berlin, Berliner Luftgütemessnetz
 - Team contributors: Federico Bonato, Elisa Haxhillazi, Ilia Sokolovskiy
+
+```
+
+```

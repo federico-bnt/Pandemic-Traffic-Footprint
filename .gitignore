@@ -52,4 +52,12 @@ pip-wheel-metadata/
 *.swp
 
 # Snakemake temp files
+/workflow/logs/
 .snakemake/
+
+# Ignore everything under processed/ and results/ except for .gitkeep files
+data/processed/**
+!data/processed/**/.gitkeep
+
+results/**
+!results/**/.gitkeep
