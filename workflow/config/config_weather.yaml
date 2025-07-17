@@ -1,0 +1,17 @@
+# Weather Analysis Configuration
+
+# Directories
+raw_data_dir: "../data/raw/weather"
+processed_data_dir: "../data/processed/weather"
+results_dir: "../results/weather_eda"
+plots_dir: "../results/weather_eda/plots"
+logs_dir: "../logs/weather"
+
+# Analysis settings
+analysis_years: [2018, 2021, 2024]
+
+# Raw files
+raw_files:
+  air_temperature: "produkt_air_temperature_399_akt.txt"
+  precipitation: "produkt_precipitation_399_akt.txt"
+  wind: "produkt_wind_399_akt.txt"

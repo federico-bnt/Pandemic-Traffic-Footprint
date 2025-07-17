@@ -65,7 +65,7 @@ def preprocess_weather_data(
 
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     df.to_csv(output_path, index=False)
-    print(f"✅ Saved: {output_path}")
+    print(f"Saved: {output_path}")
 
 
 def merge_csvs_on_column(file_paths, on_column, how='inner'):

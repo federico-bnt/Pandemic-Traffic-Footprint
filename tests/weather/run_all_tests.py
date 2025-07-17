@@ -15,23 +15,23 @@ def run_all_tests():
         'test_data_statistics.py',
     ]
 
-    print("🧪 Running All Weather Tests")
+    print("Running All Weather Tests")
     print("=" * 40)
 
     for test_file in test_files:
         if os.path.exists(test_file):
-            print(f"\n▶️  Running {test_file}")
+            print(f"\nRunning {test_file}")
             result = subprocess.run([sys.executable, test_file])
 
             if result.returncode != 0:
-                print(f"❌ {test_file} failed!")
+                print(f"{test_file} failed!")
                 return False
             else:
-                print(f"✅ {test_file} passed!")
+                print(f"{test_file} passed!")
         else:
-            print(f"⚠️  {test_file} not found!")
+            print(f"{test_file} not found!")
 
-    print("\n🎉 All tests completed!")
+    print("\nAll tests completed!")
     return True
 
 

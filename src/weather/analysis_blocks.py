@@ -98,7 +98,7 @@ def preprocess_weather_files(raw_data_dir, processed_data_dir, years=None):
     merged_output = os.path.join(processed_data_dir, 'merged_weather_data.csv')
     merged_data.to_csv(merged_output, index=False)
 
-    print(f"✅ Merged weather data saved to: {merged_output}")
+    print(f"Merged weather data saved to: {merged_output}")
     return merged_output
 
 
@@ -130,7 +130,7 @@ def load_and_clean_data(merged_file_path, columns_to_clean=None):
     df_clean = add_covid_period(df_clean)
     df_clean = add_season(df_clean)
 
-    print(f"✅ Data loaded and cleaned. Shape: {df_clean.shape}")
+    print(f"Data loaded and cleaned. Shape: {df_clean.shape}")
     return df_clean
 
 
@@ -221,7 +221,7 @@ def analyze_air_temperature_humidity(df, results_dir, years=None):
 
     results['statistical_tests'] = all_results
 
-    print(f"✅ Air temperature and humidity analysis completed")
+    print(f"Air temperature and humidity analysis completed")
     return results
 
 
@@ -300,7 +300,7 @@ def analyze_precipitation(df, results_dir, years=None):
 
     results['statistical_tests'] = all_results
 
-    print(f"✅ Precipitation analysis completed")
+    print(f"Precipitation analysis completed")
     return results
 
 
@@ -402,7 +402,7 @@ def analyze_wind_speed(df, results_dir, years=None):
 
     results['statistical_tests'] = all_results
 
-    print(f"✅ Wind speed analysis completed")
+    print(f"Wind speed analysis completed")
     return results
 
 
@@ -429,7 +429,7 @@ def run_complete_weather_analysis(raw_data_dir, processed_data_dir, results_dir,
     if years is None:
         years = [2018, 2021, 2024]
 
-    print("🚀 Starting complete weather analysis pipeline...")
+    print("Starting complete weather analysis pipeline...")
 
     # Step 1: Preprocess data
     merged_file = preprocess_weather_files(
@@ -456,5 +456,5 @@ def run_complete_weather_analysis(raw_data_dir, processed_data_dir, results_dir,
         }
     }
 
-    print("✅ Complete weather analysis pipeline finished!")
+    print("Complete weather analysis pipeline finished!")
     return complete_results

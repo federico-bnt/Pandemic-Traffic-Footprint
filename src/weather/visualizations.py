@@ -66,7 +66,7 @@ def save_plot(fig, output_dir, filename, formats=['png']):
         fig.savefig(filepath, format=fmt, bbox_inches='tight', dpi=300)
 
     plt.close(fig)
-    print(f"✅ Saved plot: {filename}")
+    print(f"Saved plot: {filename}")
 
 
 def plot_annual_air_analysis(df, years, output_dir):
@@ -614,4 +614,4 @@ def create_all_visualizations(analysis_results, df, output_dir, years=None):
     plot_wind_speed_anomalies(
         wind_results['daily_wind_speed'], wind_results['anomaly_results'], years, output_dir)
 
-    print("✅ All visualizations created and saved!")
+    print("All visualizations created and saved!")

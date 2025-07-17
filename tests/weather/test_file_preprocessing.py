@@ -42,7 +42,7 @@ class TestDataPreprocessing(unittest.TestCase):
             'dummy_input.csv', sep=';', skipinitialspace=True)
         mock_makedirs.assert_called_once()
         mock_to_csv.assert_called_once_with('dummy_output.csv', index=False)
-        mock_print.assert_called_once_with("✅ Saved: dummy_output.csv")
+        mock_print.assert_called_once_with("Saved: dummy_output.csv")
 
     @patch('pandas.read_csv')
     def test_preprocess_weather_data_file_not_found(self, mock_read_csv):
