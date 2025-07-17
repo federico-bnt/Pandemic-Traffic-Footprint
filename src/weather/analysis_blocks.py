@@ -12,7 +12,7 @@ from file_preprocessing import preprocess_weather_data, merge_csvs_on_column
 from data_preprocessing import clean_dataframe, add_covid_period
 from data_statistics import (
     get_annual_stats, get_monthly_stats, add_season, get_seasonal_stats,
-    get_monthly_differences, get_year_over_year_changes
+    get_year_over_year_changes
 )
 from data_anomaly_detection import (
     anomaly_detection_summary, rolling_anomaly_highlight, seasonal_anomaly_detection
