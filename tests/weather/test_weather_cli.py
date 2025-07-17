@@ -197,7 +197,7 @@ class TestWeatherCli(unittest.TestCase):
 
         # Check if any print call contains the expected error message parts
         data_file_error_found = any(
-            "❌ Data file not found:" in call and "merged_weather_data.csv" in call for call in print_calls)
+            "Data file not found:" in call and "merged_weather_data.csv" in call for call in print_calls)
         preprocessing_message_found = any(
             "Run preprocessing first!" in call for call in print_calls)
 
@@ -225,7 +225,7 @@ class TestWeatherCli(unittest.TestCase):
 
         # Check if any print call contains the expected error message parts
         data_file_error_found = any(
-            "❌ Data file not found:" in call and "merged_weather_data.csv" in call for call in print_calls)
+            "Data file not found:" in call and "merged_weather_data.csv" in call for call in print_calls)
         preprocessing_message_found = any(
             "Run preprocessing first!" in call for call in print_calls)
 
@@ -253,7 +253,7 @@ class TestWeatherCli(unittest.TestCase):
 
         # Check if any print call contains the expected error message parts
         data_file_error_found = any(
-            "❌ Data file not found:" in call and "merged_weather_data.csv" in call for call in print_calls)
+            "Data file not found:" in call and "merged_weather_data.csv" in call for call in print_calls)
         preprocessing_message_found = any(
             "Run preprocessing first!" in call for call in print_calls)
 

@@ -34,7 +34,7 @@ def ensure_dirs(*dirs):
 
 def run_all(args):
     """Run complete analysis pipeline."""
-    print("🚀 Running complete weather analysis...")
+    print("Running complete weather analysis...")
 
     plots_dir = os.path.join(args.results_dir, 'plots')
     ensure_dirs(args.processed_dir, args.results_dir, plots_dir)
@@ -50,12 +50,12 @@ def run_all(args):
     df_clean = load_and_clean_data(results['metadata']['processed_file'])
     create_all_visualizations(results, df_clean, plots_dir, args.years)
 
-    print(f"✅ Complete analysis finished! Results in: {args.results_dir}")
+    print(f"Complete analysis finished! Results in: {args.results_dir}")
 
 
 def run_preprocessing(args):
     """Run preprocessing only."""
-    print("🔄 Preprocessing weather data...")
+    print("Preprocessing weather data...")
 
     ensure_dirs(args.processed_dir)
 
@@ -65,12 +65,12 @@ def run_preprocessing(args):
         years=args.years
     )
 
-    print(f"✅ Preprocessing completed: {merged_file}")
+    print(f"Preprocessing completed: {merged_file}")
 
 
 def run_air_analysis(args):
     """Run air temperature and humidity analysis."""
-    print("🌡️ Analyzing air temperature and humidity...")
+    print("Analyzing air temperature and humidity...")
 
     plots_dir = os.path.join(args.results_dir, 'plots')
     ensure_dirs(args.results_dir, plots_dir)
@@ -78,7 +78,7 @@ def run_air_analysis(args):
     data_file = os.path.join(args.processed_dir, 'merged_weather_data.csv')
 
     if not os.path.exists(data_file):
-        print(f"❌ Data file not found: {data_file}")
+        print(f"ERROR: Data file not found: {data_file}")
         print("Run preprocessing first!")
         return
 
@@ -98,12 +98,12 @@ def run_air_analysis(args):
         results['anomaly_results'], df_clean, args.years, plots_dir)
     plot_2021_temperature_rolling_anomalies(df_clean, plots_dir)
 
-    print(f"✅ Air analysis completed! Results in: {args.results_dir}")
+    print(f"Air analysis completed! Results in: {args.results_dir}")
 
 
 def run_precipitation_analysis(args):
     """Run precipitation analysis."""
-    print("🌧️ Analyzing precipitation...")
+    print("Analyzing precipitation...")
 
     plots_dir = os.path.join(args.results_dir, 'plots')
     ensure_dirs(args.results_dir, plots_dir)
@@ -111,7 +111,7 @@ def run_precipitation_analysis(args):
     data_file = os.path.join(args.processed_dir, 'merged_weather_data.csv')
 
     if not os.path.exists(data_file):
-        print(f"❌ Data file not found: {data_file}")
+        print(f"ERROR: Data file not found: {data_file}")
         print("Run preprocessing first!")
         return
 
@@ -130,12 +130,12 @@ def run_precipitation_analysis(args):
         results['daily_precip'], results['anomaly_results'], args.years, plots_dir)
 
     print(
-        f"✅ Precipitation analysis completed! Results in: {args.results_dir}")
+        f"Precipitation analysis completed! Results in: {args.results_dir}")
 
 
 def run_wind_analysis(args):
     """Run wind speed analysis."""
-    print("💨 Analyzing wind speed...")
+    print("Analyzing wind speed...")
 
     plots_dir = os.path.join(args.results_dir, 'plots')
     ensure_dirs(args.results_dir, plots_dir)
@@ -143,7 +143,7 @@ def run_wind_analysis(args):
     data_file = os.path.join(args.processed_dir, 'merged_weather_data.csv')
 
     if not os.path.exists(data_file):
-        print(f"❌ Data file not found: {data_file}")
+        print(f"ERROR: Data file not found: {data_file}")
         print("Run preprocessing first!")
         return
 
@@ -161,7 +161,7 @@ def run_wind_analysis(args):
     plot_wind_speed_anomalies(
         results['daily_wind_speed'], results['anomaly_results'], args.years, plots_dir)
 
-    print(f"✅ Wind analysis completed! Results in: {args.results_dir}")
+    print(f"Wind analysis completed! Results in: {args.results_dir}")
 
 
 def main():
@@ -231,18 +231,18 @@ def main():
 
     # Validate directories that should exist
     if hasattr(args, 'raw_dir') and not os.path.exists(args.raw_dir):
-        print(f"❌ Raw data directory does not exist: {args.raw_dir}")
+        print(f"ERROR: Raw data directory does not exist: {args.raw_dir}")
         sys.exit(1)
 
     if hasattr(args, 'processed_dir') and args.command != 'preprocess' and not os.path.exists(args.processed_dir):
         print(
-            f"❌ Processed data directory does not exist: {args.processed_dir}")
+            f"ERROR: Processed data directory does not exist: {args.processed_dir}")
         sys.exit(1)
 
     try:
         args.func(args)
     except Exception as e:
-        print(f"❌ Error: {str(e)}")
+        print(f"ERROR: {str(e)}")
         sys.exit(1)
 
 
