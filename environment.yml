@@ -13,3 +13,4 @@ dependencies:
   - ipykernel
   - pytest
   - pylint
+  - scipy

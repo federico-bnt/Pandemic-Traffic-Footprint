@@ -20,7 +20,7 @@ src_path = os.path.join(project_root, 'src')
 sys.path.insert(0, src_path)
 
 # Load configuration
-configfile: "config/config_air_quality.yaml"
+configfile: "workflow/config/config_air_quality.yaml"
 
 # Define wildcard constraints
 wildcard_constraints:

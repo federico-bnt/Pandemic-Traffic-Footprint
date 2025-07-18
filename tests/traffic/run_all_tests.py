@@ -11,11 +11,11 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 # Import all test modules
 from test_data_ingestion import TestDataIngestion
-from test_preprocessing import TestPreprocessing
+from test_traffic_preprocessing import TestPreprocessing
 from test_quality_assessment import TestQualityAssessment
-from test_analysis import TestAnalysis
+from test_traffic_analysis import TestAnalysis
 from test_hourly_patterns import TestHourlyPatterns
-from test_visualization import TestVisualization
+from test_traffic_visualization import TestVisualization
 from test_cli_traffic import TestCliTraffic
 
 if __name__ == '__main__':
