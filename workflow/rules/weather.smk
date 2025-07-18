@@ -6,57 +6,61 @@ import os
 import sys
 from pathlib import Path
 
-# Setup paths
-workflow_dir = os.path.dirname(os.path.dirname(workflow.snakefile))
-project_root = os.path.abspath(os.path.join(workflow_dir, '..'))
-src_path = os.path.join(project_root, 'src')
+# Get the directory where this Snakefile is located (rules directory)
+RULES_DIR = os.path.dirname(workflow.snakefile)
+# Get the workflow directory (parent of rules) - THIS IS WHERE WE WANT LOGS
+WORKFLOW_DIR = os.path.dirname(RULES_DIR)
+# Get the project root (parent of workflow)
+PROJECT_ROOT = os.path.dirname(WORKFLOW_DIR)
+
+# Add src to Python path
+src_path = os.path.join(PROJECT_ROOT, 'src')
 sys.path.insert(0, src_path)
 
-configfile: "workflow/config/config_weather.yaml"
+configfile: os.path.join(WORKFLOW_DIR, "config", "config_weather.yaml")
 
-# Use relative paths from src/weather directory
-RAW_DATA_DIR = "../../data/raw/weather"
-PROCESSED_DATA_DIR = "../../data/processed/weather"
-RESULTS_DIR = "../../results/weather_eda"
-PLOTS_DIR = "../../results/weather_eda/plots"
-LOGS_DIR = "../../logs/weather"
-TESTS_DIR = "../../tests/weather"
+# Define paths relative to project root for data
+RAW_DATA_DIR = os.path.join(PROJECT_ROOT, "data", "raw", "weather")
+PROCESSED_DATA_DIR = os.path.join(PROJECT_ROOT, "data", "processed", "weather")
+RESULTS_DIR = os.path.join(PROJECT_ROOT, "results", "weather_eda")
+PLOTS_DIR = os.path.join(PROJECT_ROOT, "results", "weather_eda", "plots")
 
-# Convert to absolute paths for Snakemake outputs
-def to_absolute(rel_path):
-    return os.path.abspath(os.path.join(project_root, rel_path.replace("../../", "")))
-
-ABS_PROCESSED_DIR = to_absolute(PROCESSED_DATA_DIR)
-ABS_RESULTS_DIR = to_absolute(RESULTS_DIR)
-ABS_PLOTS_DIR = to_absolute(PLOTS_DIR)
-ABS_LOGS_DIR = to_absolute(LOGS_DIR)
-ABS_TESTS_DIR = to_absolute(TESTS_DIR)
+# Define logs and snakemake directories in the WORKFLOW directory
+LOGS_DIR = os.path.join(WORKFLOW_DIR, "logs")
+SNAKEMAKE_DIR = os.path.join(WORKFLOW_DIR, ".snakemake")
+TESTS_DIR = os.path.join(PROJECT_ROOT, "tests", "weather")
 
 # Ensure directories exist
-os.makedirs(ABS_PROCESSED_DIR, exist_ok=True)
-os.makedirs(ABS_RESULTS_DIR, exist_ok=True)
-os.makedirs(ABS_PLOTS_DIR, exist_ok=True)
-os.makedirs(ABS_LOGS_DIR, exist_ok=True)
+os.makedirs(PROCESSED_DATA_DIR, exist_ok=True)
+os.makedirs(RESULTS_DIR, exist_ok=True)
+os.makedirs(PLOTS_DIR, exist_ok=True)
+os.makedirs(LOGS_DIR, exist_ok=True)
+
+# For shell commands, we need relative paths from src/weather
+def get_relative_path_from_src_weather(abs_path):
+    """Convert absolute path to relative path from src/weather directory"""
+    src_weather_dir = os.path.join(PROJECT_ROOT, 'src', 'weather')
+    return os.path.relpath(abs_path, src_weather_dir)
 
 rule all:
     input:
-        f"{ABS_PROCESSED_DIR}/merged_weather_data.csv",
-        f"{ABS_RESULTS_DIR}/air_temperature_humidity_t_and_cohens_summary.csv",
-        f"{ABS_RESULTS_DIR}/precipitation_height_t_and_cohens_summary.csv",
-        f"{ABS_RESULTS_DIR}/wind_speed_t_and_cohens_summary.csv",
-        f"{ABS_PLOTS_DIR}/annual_air_temperature_humidity_analysis.png",
-        f"{ABS_PLOTS_DIR}/annual_precipitation_analysis.png",
-        f"{ABS_PLOTS_DIR}/annual_wind_speed_analysis.png"
+        os.path.join(PROCESSED_DATA_DIR, "merged_weather_data.csv"),
+        os.path.join(RESULTS_DIR, "air_temperature_humidity_t_and_cohens_summary.csv"),
+        os.path.join(RESULTS_DIR, "precipitation_height_t_and_cohens_summary.csv"),
+        os.path.join(RESULTS_DIR, "wind_speed_t_and_cohens_summary.csv"),
+        os.path.join(PLOTS_DIR, "annual_air_temperature_humidity_analysis.png"),
+        os.path.join(PLOTS_DIR, "annual_precipitation_analysis.png"),
+        os.path.join(PLOTS_DIR, "annual_wind_speed_analysis.png")
 
 # TESTS RUN FIRST - All other rules depend on tests passing
 rule run_tests:
     output:
-        f"{ABS_LOGS_DIR}/tests_passed.txt"
+        os.path.join(LOGS_DIR, "tests_passed.txt")
     log:
-        f"{ABS_LOGS_DIR}/run_tests.log"
+        os.path.join(LOGS_DIR, "run_tests.log")
     shell:
         """
-        cd {ABS_TESTS_DIR} && \
+        cd {TESTS_DIR} && \
         python run_all_tests.py > {log} 2>&1 && \
         echo "All weather tests passed successfully" > {output}
         """
@@ -64,15 +68,15 @@ rule run_tests:
 # Preprocessing depends on tests passing
 rule preprocess_weather:
     input:
-        f"{ABS_LOGS_DIR}/tests_passed.txt"  # TESTS MUST PASS FIRST
+        os.path.join(LOGS_DIR, "tests_passed.txt")  # TESTS MUST PASS FIRST
     output:
-        f"{ABS_PROCESSED_DIR}/merged_weather_data.csv"
+        os.path.join(PROCESSED_DATA_DIR, "merged_weather_data.csv")
     params:
-        raw_dir=RAW_DATA_DIR,
-        processed_dir=PROCESSED_DATA_DIR,
-        years=" ".join(map(str, config["analysis_years"]))
+        raw_dir=lambda wildcards: get_relative_path_from_src_weather(RAW_DATA_DIR),
+        processed_dir=lambda wildcards: get_relative_path_from_src_weather(PROCESSED_DATA_DIR),
+        years=lambda wildcards: " ".join(map(str, config["analysis_years"]))
     log:
-        f"{ABS_LOGS_DIR}/preprocess.log"
+        os.path.join(LOGS_DIR, "preprocess.log")
     shell:
         """
         cd {src_path}/weather && \
@@ -86,16 +90,16 @@ rule preprocess_weather:
 # All analysis rules depend on preprocessing (which depends on tests)
 rule analyze_air:
     input:
-        f"{ABS_PROCESSED_DIR}/merged_weather_data.csv"
+        os.path.join(PROCESSED_DATA_DIR, "merged_weather_data.csv")
     output:
-        f"{ABS_RESULTS_DIR}/air_temperature_humidity_t_and_cohens_summary.csv",
-        f"{ABS_PLOTS_DIR}/annual_air_temperature_humidity_analysis.png"
+        os.path.join(RESULTS_DIR, "air_temperature_humidity_t_and_cohens_summary.csv"),
+        os.path.join(PLOTS_DIR, "annual_air_temperature_humidity_analysis.png")
     params:
-        processed_dir=PROCESSED_DATA_DIR,
-        results_dir=RESULTS_DIR,
-        years=" ".join(map(str, config["analysis_years"]))
+        processed_dir=lambda wildcards: get_relative_path_from_src_weather(PROCESSED_DATA_DIR),
+        results_dir=lambda wildcards: get_relative_path_from_src_weather(RESULTS_DIR),
+        years=lambda wildcards: " ".join(map(str, config["analysis_years"]))
     log:
-        f"{ABS_LOGS_DIR}/analyze_air.log"
+        os.path.join(LOGS_DIR, "analyze_air.log")
     shell:
         """
         cd {src_path}/weather && \
@@ -108,16 +112,16 @@ rule analyze_air:
 
 rule analyze_precipitation:
     input:
-        f"{ABS_PROCESSED_DIR}/merged_weather_data.csv"
+        os.path.join(PROCESSED_DATA_DIR, "merged_weather_data.csv")
     output:
-        f"{ABS_RESULTS_DIR}/precipitation_height_t_and_cohens_summary.csv",
-        f"{ABS_PLOTS_DIR}/annual_precipitation_analysis.png"
+        os.path.join(RESULTS_DIR, "precipitation_height_t_and_cohens_summary.csv"),
+        os.path.join(PLOTS_DIR, "annual_precipitation_analysis.png")
     params:
-        processed_dir=PROCESSED_DATA_DIR,
-        results_dir=RESULTS_DIR,
-        years=" ".join(map(str, config["analysis_years"]))
+        processed_dir=lambda wildcards: get_relative_path_from_src_weather(PROCESSED_DATA_DIR),
+        results_dir=lambda wildcards: get_relative_path_from_src_weather(RESULTS_DIR),
+        years=lambda wildcards: " ".join(map(str, config["analysis_years"]))
     log:
-        f"{ABS_LOGS_DIR}/analyze_precipitation.log"
+        os.path.join(LOGS_DIR, "analyze_precipitation.log")
     shell:
         """
         cd {src_path}/weather && \
@@ -130,16 +134,16 @@ rule analyze_precipitation:
 
 rule analyze_wind:
     input:
-        f"{ABS_PROCESSED_DIR}/merged_weather_data.csv"
+        os.path.join(PROCESSED_DATA_DIR, "merged_weather_data.csv")
     output:
-        f"{ABS_RESULTS_DIR}/wind_speed_t_and_cohens_summary.csv",
-        f"{ABS_PLOTS_DIR}/annual_wind_speed_analysis.png"
+        os.path.join(RESULTS_DIR, "wind_speed_t_and_cohens_summary.csv"),
+        os.path.join(PLOTS_DIR, "annual_wind_speed_analysis.png")
     params:
-        processed_dir=PROCESSED_DATA_DIR,
-        results_dir=RESULTS_DIR,
-        years=" ".join(map(str, config["analysis_years"]))
+        processed_dir=lambda wildcards: get_relative_path_from_src_weather(PROCESSED_DATA_DIR),
+        results_dir=lambda wildcards: get_relative_path_from_src_weather(RESULTS_DIR),
+        years=lambda wildcards: " ".join(map(str, config["analysis_years"]))
     log:
-        f"{ABS_LOGS_DIR}/analyze_wind.log"
+        os.path.join(LOGS_DIR, "analyze_wind.log")
     shell:
         """
         cd {src_path}/weather && \
@@ -153,16 +157,16 @@ rule analyze_wind:
 # Standalone rules for specific use cases
 rule complete_analysis:
     input:
-        f"{ABS_LOGS_DIR}/tests_passed.txt"  # TESTS MUST PASS FIRST
+        os.path.join(LOGS_DIR, "tests_passed.txt")  # TESTS MUST PASS FIRST
     output:
-        f"{ABS_LOGS_DIR}/complete_analysis_done.txt"
+        os.path.join(LOGS_DIR, "complete_analysis_done.txt")
     params:
-        raw_dir=RAW_DATA_DIR,
-        processed_dir=PROCESSED_DATA_DIR,
-        results_dir=RESULTS_DIR,
-        years=" ".join(map(str, config["analysis_years"]))
+        raw_dir=lambda wildcards: get_relative_path_from_src_weather(RAW_DATA_DIR),
+        processed_dir=lambda wildcards: get_relative_path_from_src_weather(PROCESSED_DATA_DIR),
+        results_dir=lambda wildcards: get_relative_path_from_src_weather(RESULTS_DIR),
+        years=lambda wildcards: " ".join(map(str, config["analysis_years"]))
     log:
-        f"{ABS_LOGS_DIR}/complete_analysis.log"
+        os.path.join(LOGS_DIR, "complete_analysis.log")
     shell:
         """
         cd {src_path}/weather && \
@@ -177,12 +181,12 @@ rule complete_analysis:
 
 rule test_only:
     output:
-        f"{ABS_LOGS_DIR}/tests_only_passed.txt"
+        os.path.join(LOGS_DIR, "tests_only_passed.txt")
     log:
-        f"{ABS_LOGS_DIR}/test_only.log"
+        os.path.join(LOGS_DIR, "test_only.log")
     shell:
         """
-        cd {ABS_TESTS_DIR} && \
+        cd {TESTS_DIR} && \
         python run_all_tests.py > {log} 2>&1 && \
         echo "Weather tests completed successfully" > {output}
         """
@@ -190,9 +194,9 @@ rule test_only:
 rule clean:
     shell:
         """
-        rm -rf {ABS_LOGS_DIR}/*.log
-        rm -rf {ABS_LOGS_DIR}/*.txt
-        rm -rf {ABS_PROCESSED_DIR}/*
-        rm -rf {ABS_RESULTS_DIR}/*
-        rm -rf {ABS_PLOTS_DIR}/*
+        rm -rf {LOGS_DIR}/*.log
+        rm -rf {LOGS_DIR}/*.txt
+        rm -rf {PROCESSED_DATA_DIR}/*
+        rm -rf {RESULTS_DIR}/*
+        rm -rf {PLOTS_DIR}/*
         """

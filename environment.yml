@@ -11,3 +11,5 @@ dependencies:
   - pathlib2>=2.3.0
   - snakemake
   - ipykernel
+  - pytest
+  - pylint
