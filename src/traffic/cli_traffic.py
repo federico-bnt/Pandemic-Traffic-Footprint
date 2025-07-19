@@ -22,12 +22,19 @@ import argparse
 import sys
 import os
 
-from .data_ingestion import run_data_ingestion
-from .preprocessing import run_preprocess
-from .quality_assessment import run_quality_assessment
-from .analysis import run_analysis
-from .hourly_patterns import run_hourly_patterns
-from .visualization import run_visualization
+# Add the src directory to Python path to enable absolute imports
+current_dir = os.path.dirname(os.path.abspath(__file__))
+src_dir = os.path.dirname(current_dir)
+if src_dir not in sys.path:
+    sys.path.insert(0, src_dir)
+
+# Use absolute imports instead of relative imports
+from traffic.data_ingestion import run_data_ingestion
+from traffic.preprocessing import run_preprocess
+from traffic.quality_assessment import run_quality_assessment
+from traffic.analysis import run_analysis
+from traffic.hourly_patterns import run_hourly_patterns
+from traffic.visualization import run_visualization
 
 def main():
 
@@ -90,11 +97,13 @@ def main():
         ]
         run_preprocess()
     elif args.command == "quality":
+        plots_dir = os.path.join(results_dir, "plots")
         sys.argv = [
             "quality_assessment.py",
             "--years", *map(str, args.years),
             "--data_folder", processed_dir,
-            "--output_folder", results_dir
+            "--output_folder", results_dir,
+            "--plot_folder", plots_dir
         ]
         run_quality_assessment()
     elif args.command == "analyze":
@@ -108,20 +117,23 @@ def main():
         run_analysis()
     elif args.command == "hourly":
         input_files = [os.path.join(processed_dir, f"traffic_{y}_clean.csv") for y in args.years]
+        plots_dir = os.path.join(results_dir, "plots")
         sys.argv = [
             "hourly_patterns.py",
             "--inputs", *input_files,
             "--years", *map(str, args.years),
-            "--outdir", results_dir
+            "--outdir", results_dir,
+            "--plotdir", plots_dir
         ]
         run_hourly_patterns()
     elif args.command == "visualize":
         input_files = [os.path.join(processed_dir, f"traffic_{y}_clean.csv") for y in args.years]
+        plots_dir = os.path.join(results_dir, "plots")
         sys.argv = [
             "visualization.py",
             "--inputs", *input_files,
             "--years", *map(str, args.years),
-            "--outdir", results_dir
+            "--outdir", plots_dir
         ]
         run_visualization()
     else:

@@ -5,6 +5,7 @@ Provides functions for loading, preparing, and visualizing Berlin traffic data.
 """
 import pandas as pd
 import os
+import matplotlib.pyplot as plt
 
 def load_yearly_data(year, folder_path):
     """Load all monthly traffic data files for a given year and combine them.
@@ -65,8 +66,6 @@ def load_yearly_data(year, folder_path):
         print(f"No data files found for year {year}")
         return pd.DataFrame()
     
-import matplotlib.pyplot as plt
-
 def plot_attribute_trend(attribute, dataframes, years):
     """
     Plots the trend of a given attribute across the 12 months of the year for different years.
@@ -169,6 +168,5 @@ def plot_hourly_patterns(processed_df: pd.DataFrame, output_dir: str) -> None:
         plt.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.show()
     plt.savefig(os.path.join(output_dir, "traffic_hourly_patterns.png"), dpi=300, bbox_inches='tight')
     plt.close()

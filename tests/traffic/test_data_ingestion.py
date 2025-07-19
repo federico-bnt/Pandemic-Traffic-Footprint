@@ -15,8 +15,9 @@ class TestDataIngestion(unittest.TestCase):
     
     @patch('traffic.data_ingestion.load_yearly_data')
     @patch('os.makedirs')
+    @patch('os.path.exists')
     @patch('argparse.ArgumentParser')
-    def test_run_data_ingestion(self, mock_parser, mock_makedirs, mock_load_yearly_data):
+    def test_run_data_ingestion(self, mock_parser, mock_exists, mock_makedirs, mock_load_yearly_data):
         """Test the run_data_ingestion function."""
         # Mock argument parser
         mock_args = MagicMock()
@@ -24,6 +25,9 @@ class TestDataIngestion(unittest.TestCase):
         mock_args.data_folder = '/test/data'
         mock_args.output_folder = '/test/output'
         mock_parser.return_value.parse_args.return_value = mock_args
+        
+        # Mock directory existence
+        mock_exists.return_value = True
         
         # Mock DataFrame
         mock_df = pd.DataFrame({'col1': [1, 2, 3], 'col2': [4, 5, 6]})

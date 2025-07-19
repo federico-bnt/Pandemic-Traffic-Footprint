@@ -21,17 +21,21 @@ class TestVisualization(unittest.TestCase):
     @patch('matplotlib.pyplot.close')
     @patch('pandas.read_csv')
     @patch('os.makedirs')
+    @patch('os.path.exists')
     @patch('argparse.ArgumentParser')
-    def test_run_visualization(self, mock_parser, mock_makedirs, mock_read_csv,
+    def test_run_visualization(self, mock_parser, mock_exists, mock_makedirs, mock_read_csv,
                                mock_close, mock_tight_layout, mock_sca, 
                                mock_subplots, mock_plot_attribute_trend):
         """Test the run_visualization function."""
-        # Mock arguments
+        # Mock arguments with proper traffic file naming convention
         mock_args = MagicMock()
-        mock_args.inputs = ['/test/2018.csv', '/test/2021.csv', '/test/2024.csv']
+        mock_args.inputs = ['/test/traffic_2018_clean.csv', '/test/traffic_2021_clean.csv', '/test/traffic_2024_clean.csv']
         mock_args.years = [2018, 2021, 2024]
         mock_args.outdir = '/test/output'
         mock_parser.return_value.parse_args.return_value = mock_args
+        
+        # Mock file existence
+        mock_exists.return_value = True
         
         # Mock DataFrames
         mock_df = pd.DataFrame({

@@ -1,0 +1,88 @@
+# Traffic Data Processing Configuration
+# All paths are relative to the workflow directory
+
+# Environment setup
+conda_env: "../environment.yml"
+
+# Analysis years (must match expected data availability)
+analysis_years: [2018, 2021, 2024]
+
+# Input data paths
+raw_data_dir: "../data/raw/traffic"
+processed_data_dir: "../data/processed/traffic"
+
+# Output paths
+results_dir: "../results/traffic_eda"
+plots_dir: "../results/traffic_eda/plots"
+logs_dir: "logs"
+
+# Test configuration
+test_dir: "../tests/traffic"
+
+# Processing parameters
+chunk_size: 10000 # For large file processing
+memory_limit: "8GB" # Memory limit for processing
+threads: 4 # Number of threads for parallel processing
+
+# File patterns and names
+raw_file_pattern: "det_val_hr_*.csv" # Pattern for monthly raw files
+ingested_file_pattern: "traffic_{year}.csv" # Pattern for yearly ingested files
+cleaned_file_pattern: "traffic_{year}_clean.csv" # Pattern for cleaned files
+quality_checked_pattern: "traffic_{year}_quality_checked.csv" # Pattern for quality-checked files
+
+# Output files
+# Data ingestion outputs
+traffic_2018_raw: "traffic_2018.csv"
+traffic_2021_raw: "traffic_2021.csv"
+traffic_2024_raw: "traffic_2024.csv"
+
+# Preprocessing outputs
+traffic_2018_clean: "traffic_2018_clean.csv"
+traffic_2021_clean: "traffic_2021_clean.csv"
+traffic_2024_clean: "traffic_2024_clean.csv"
+
+# Quality assessment outputs
+quality_assessment_summary: "traffic_quality_assessment.csv"
+quality_summary_report: "traffic_quality_summary.md"
+quality_plots: "traffic_quality_plots.png"
+traffic_2018_quality: "traffic_2018_quality_checked.csv"
+traffic_2021_quality: "traffic_2021_quality_checked.csv"
+traffic_2024_quality: "traffic_2024_quality_checked.csv"
+
+# Analysis outputs
+analysis_summary: "analysis.csv"
+
+# Hourly patterns outputs
+hourly_patterns_data: "traffic_hourly_patterns.csv"
+hourly_patterns_plot: "traffic_hourly_patterns.png"
+
+# Visualization outputs
+motor_vehicles_plot: "motor_vehicles_trend_speed.png"
+passenger_cars_plot: "PassengerCars_trend_speed.png"
+trucks_plot: "TotalTrucks_trend_speed.png"
+
+# Visualization settings
+plot_formats: ["png"]
+plot_dpi: 300
+figure_size: [16, 6]
+
+# Quality thresholds
+min_data_completeness: 0.8 # Minimum 80% data completeness
+max_outlier_percentage: 0.05 # Maximum 5% outliers allowed
+max_duplicate_percentage: 0.01 # Maximum 1% duplicates allowed
+
+# Traffic-specific settings
+# Expected traffic attributes for validation
+required_traffic_attributes:
+  - "q_kfz_det_hr" # Motor vehicles per hour
+  - "q_pkw_det_hr" # Passenger cars per hour
+  - "q_lkw_det_hr" # Trucks per hour
+  - "v_kfz_det_hr" # Motor vehicle speed
+  - "v_pkw_det_hr" # Passenger car speed
+  - "v_lkw_det_hr" # Truck speed
+
+# Expected temporal columns
+temporal_columns:
+  - "year"
+  - "month"
+  - "hour"

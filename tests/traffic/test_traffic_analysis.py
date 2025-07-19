@@ -17,12 +17,17 @@ class TestAnalysis(unittest.TestCase):
     @patch('pandas.read_csv')
     @patch('argparse.ArgumentParser')
     @patch('os.makedirs')
-    def test_run_analysis(self, mock_makedirs, mock_parser, mock_read_csv):
+    @patch('os.path.exists')
+    def test_run_analysis(self, mock_exists, mock_makedirs, mock_parser, mock_read_csv):
         """Test the run_analysis function."""
-        # Mock arguments
+        # Mock arguments with proper traffic file naming convention
         mock_args = MagicMock()
-        mock_args.inputs = ['/test/2018.csv', '/test/2021.csv', '/test/2024.csv']
+        mock_args.inputs = ['/test/traffic_2018_clean.csv', '/test/traffic_2021_clean.csv', '/test/traffic_2024_clean.csv']
         mock_args.output = '/test/output/analysis.csv'
+        mock_parser.return_value.parse_args.return_value = mock_args
+        
+        # Mock file existence
+        mock_exists.return_value = True
         mock_parser.return_value.parse_args.return_value = mock_args
         
         # Mock DataFrames with test data
@@ -69,9 +74,9 @@ class TestAnalysis(unittest.TestCase):
             
             # Verify read_csv was called for each input file
             expected_calls = [
-                unittest.mock.call('/test/2018.csv'),
-                unittest.mock.call('/test/2021.csv'),
-                unittest.mock.call('/test/2024.csv')
+                unittest.mock.call('/test/traffic_2018_clean.csv'),
+                unittest.mock.call('/test/traffic_2021_clean.csv'),
+                unittest.mock.call('/test/traffic_2024_clean.csv')
             ]
             mock_read_csv.assert_has_calls(expected_calls)
             
@@ -85,13 +90,17 @@ class TestAnalysis(unittest.TestCase):
     @patch('pandas.read_csv')
     @patch('argparse.ArgumentParser')
     @patch('os.makedirs')
-    def test_run_analysis_division_by_zero(self, mock_makedirs, mock_parser, mock_read_csv):
+    @patch('os.path.exists')
+    def test_run_analysis_division_by_zero(self, mock_exists, mock_makedirs, mock_parser, mock_read_csv):
         """Test the run_analysis function with zero values."""
-        # Mock arguments
+        # Mock arguments with proper traffic file naming convention
         mock_args = MagicMock()
-        mock_args.inputs = ['/test/2018.csv', '/test/2021.csv', '/test/2024.csv']
+        mock_args.inputs = ['/test/traffic_2018_clean.csv', '/test/traffic_2021_clean.csv', '/test/traffic_2024_clean.csv']
         mock_args.output = '/test/output/analysis.csv'
         mock_parser.return_value.parse_args.return_value = mock_args
+        
+        # Mock file existence
+        mock_exists.return_value = True
         
         # Mock DataFrames with zero values
         mock_df1 = pd.DataFrame({
