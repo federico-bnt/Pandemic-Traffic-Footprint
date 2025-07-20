@@ -1,0 +1,217 @@
+"""
+Main Pandemic Traffic Footprint Analysis Workflow
+=================================================
+
+This workflow orchestrates the complete analysis pipeline by combining
+air quality, traffic, and weather data processing subworkflows.
+
+Author: Research Software Engineering Team
+Date: 2025-07-20
+"""
+
+import os
+import sys
+from pathlib import Path
+
+# Get workflow directory and project root
+WORKFLOW_DIR = os.path.dirname(workflow.snakefile)
+PROJECT_ROOT = os.path.dirname(WORKFLOW_DIR)
+
+# Add src to Python path
+src_path = os.path.join(PROJECT_ROOT, 'src')
+sys.path.insert(0, src_path)
+
+# Load main configuration (create if doesn't exist)
+configfile: os.path.join(WORKFLOW_DIR, "config", "config_main.yaml")
+
+# Main target rule that depends on all subworkflow outputs + integration
+rule all:
+    input:
+        # Subworkflow outputs
+        "logs/air_quality_tests.log",
+        "../data/processed/air_quality/processed_air_quality_data.csv",
+        "../results/air_quality_eda/analysis_summary_report.md",
+        "../results/air_quality_eda/plots/pollutant_comparison_boxplots.png",
+        
+        "logs/traffic_tests.log",
+        "../data/processed/traffic/traffic_2018_clean.csv",
+        "../data/processed/traffic/traffic_2021_clean.csv", 
+        "../data/processed/traffic/traffic_2024_clean.csv",
+        "../results/traffic_eda/analysis.csv",
+        "../results/traffic_eda/plots/traffic_hourly_patterns.png",
+        
+        "logs/tests_passed.txt",
+        "../data/processed/weather/merged_weather_data.csv",
+        "../results/weather_eda/air_temperature_humidity_t_and_cohens_summary.csv",
+        "../results/weather_eda/plots/annual_air_temperature_humidity_analysis.png",
+        
+        # Master integration outputs
+        "../data/processed/master/integrated_pandemic_dataset.csv",
+        "../results/master_analysis/correlation_matrix_analysis.png",
+        "../results/master_analysis/master_dataset_summary.csv"
+
+# Include all subworkflows
+# include: "rules/air_quality.smk"
+# include: "rules/traffic.smk" 
+# include: "rules/weather.smk"
+
+# Rules to run individual subworkflows
+rule run_air_quality_subworkflow:
+    output:
+        test_log="logs/air_quality_tests.log",
+        processed_data="../data/processed/air_quality/processed_air_quality_data.csv",
+        summary_report="../results/air_quality_eda/analysis_summary_report.md",
+        plots="../results/air_quality_eda/plots/pollutant_comparison_boxplots.png"
+    conda:
+        "../environment.yml"
+    shell:
+        """
+        snakemake -s rules/air_quality.smk all_air_quality --directory . --use-conda -c 2 --quiet
+        """
+
+rule run_traffic_subworkflow:
+    output:
+        test_log="logs/traffic_tests.log",
+        traffic_2018="../data/processed/traffic/traffic_2018_clean.csv",
+        traffic_2021="../data/processed/traffic/traffic_2021_clean.csv", 
+        traffic_2024="../data/processed/traffic/traffic_2024_clean.csv",
+        analysis="../results/traffic_eda/analysis.csv",
+        plots="../results/traffic_eda/plots/traffic_hourly_patterns.png"
+    conda:
+        "../environment.yml"
+    shell:
+        """
+        snakemake -s rules/traffic.smk all_traffic --directory . --use-conda -c 2 --quiet
+        """
+
+rule run_weather_subworkflow:
+    output:
+        test_log="logs/tests_passed.txt",
+        processed_data="../data/processed/weather/merged_weather_data.csv",
+        summary="../results/weather_eda/air_temperature_humidity_t_and_cohens_summary.csv",
+        plots="../results/weather_eda/plots/annual_air_temperature_humidity_analysis.png"
+    conda:
+        "../environment.yml"
+    shell:
+        """
+        snakemake -s rules/weather.smk all_weather --directory . --use-conda -c 2 --quiet
+        """
+
+# Master dataset integration rules
+rule create_master_dataset:
+    input:
+        air_quality="../data/processed/air_quality/processed_air_quality_data.csv",
+        traffic_2018="../data/processed/traffic/traffic_2018_clean.csv",
+        traffic_2021="../data/processed/traffic/traffic_2021_clean.csv", 
+        traffic_2024="../data/processed/traffic/traffic_2024_clean.csv",
+        weather="../data/processed/weather/merged_weather_data.csv"
+    output:
+        master_dataset="../data/processed/master/integrated_pandemic_dataset.csv"
+    log:
+        "logs/master_dataset_creation.log"
+    conda:
+        "../environment.yml"
+    script:
+        "scripts/create_master_dataset.py"
+
+rule master_correlation_analysis:
+    input:
+        master_dataset="../data/processed/master/integrated_pandemic_dataset.csv"
+    output:
+        correlation_plot="../results/master_analysis/correlation_matrix_analysis.png",
+        summary_stats="../results/master_analysis/master_dataset_summary.csv"
+    log:
+        "logs/master_correlation_analysis.log"
+    conda:
+        "../environment.yml"
+    script:
+        "scripts/master_correlation_analysis.py"
+
+# Quick integration-only target
+rule integration_only:
+    input:
+        "../data/processed/master/integrated_pandemic_dataset.csv",
+        "../results/master_analysis/correlation_matrix_analysis.png",
+        "../results/master_analysis/master_dataset_summary.csv"
+
+# Clean rule that cleans all subworkflows
+rule clean_all:
+    shell:
+        """
+        # Clean air quality
+        snakemake -s rules/air_quality.smk clean --directory . -q --cores 1 || true
+        
+        # Clean traffic  
+        snakemake -s rules/traffic.smk clean --directory . -q --cores 1 || true
+        
+        # Clean weather
+        snakemake -s rules/weather.smk clean --directory . -q --cores 1 || true
+        
+        # Clean main logs
+        rm -rf logs/*.log
+        rm -rf logs/*.txt
+        
+        # Clean master integration
+        rm -rf ../data/processed/master/
+        rm -rf ../results/master_analysis/
+        """
+
+# Complete project reset - the legendary cleanup command!
+rule clean_everything:
+    shell:
+        """
+        echo "Performing complete project cleanup..."
+        
+        # Remove all processed data
+        rm -rf ../data/processed/
+        echo "Removed processed data"
+        
+        # Remove all results
+        rm -rf ../results/
+        echo "Removed results"
+        
+        # Remove all logs
+        rm -rf logs/
+        echo "Removed logs"
+        
+        # Remove Snakemake cache and metadata
+        rm -rf .snakemake/
+        echo "Removed Snakemake cache"
+        
+        # Remove Python cache files
+        find .. -type d -name "__pycache__" -exec rm -rf {{}} + 2>/dev/null || true
+        find .. -type f -name "*.pyc" -delete 2>/dev/null || true
+        echo "Removed Python cache files"
+        
+        echo "Complete cleanup finished! Project reset to clean state."
+        echo "You can now run: snakemake --directory workflow --use-conda -c 4"
+        """
+
+# Help rule
+rule help:
+    shell:
+        """
+        echo "Pandemic Traffic Footprint Analysis Workflow"
+        echo "============================================="
+        echo ""
+        echo "Usage from project root:"
+        echo "  snakemake --directory workflow --use-conda -c 4"
+        echo ""
+        echo "Available targets:"
+        echo "  all                    - Run complete integrated workflow"
+        echo "  integration_only       - Run only master dataset integration"
+        echo "  clean_all             - Clean subworkflow outputs (partial cleanup)"
+        echo "  clean_everything      - Complete project reset (removes everything!)"
+        echo "  help                  - Show this help"
+        echo ""
+        echo "Individual subworkflows (from project root):"
+        echo "  snakemake -s workflow/rules/air_quality.smk --directory workflow --use-conda -c 4"
+        echo "  snakemake -s workflow/rules/traffic.smk --directory workflow --use-conda -c 4"
+        echo "  snakemake -s workflow/rules/weather.smk --directory workflow --use-conda -c 4"
+        echo ""
+        echo "Integration workflow features:"
+        echo "  - Combines all three datasets by datetime"
+        echo "  - Creates cross-domain correlation analysis"
+        echo "  - Generates pandemic period comparison plots"
+        echo "  - Produces master dataset summary statistics"
+        """

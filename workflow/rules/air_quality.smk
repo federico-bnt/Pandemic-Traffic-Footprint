@@ -20,7 +20,7 @@ src_path = os.path.join(project_root, 'src')
 sys.path.insert(0, src_path)
 
 # Load configuration
-configfile: "workflow/config/config_air_quality.yaml"
+configfile: os.path.join(workflow_dir, "config", "config_air_quality.yaml")
 
 # Define wildcard constraints
 wildcard_constraints:
@@ -48,7 +48,7 @@ os.makedirs(PLOTS_DIR, exist_ok=True)
 os.makedirs(LOGS_DIR, exist_ok=True)
 
 # Target rule - defines the final outputs of the workflow
-rule all:
+rule all_air_quality:
     input:
         # Testing outputs
         f"{LOGS_DIR}/air_quality_tests.log",
@@ -65,7 +65,7 @@ rule all:
         f"{PLOTS_DIR}/{config['correlation_matrix_file']}"
 
 # Rule to run tests before any processing
-rule run_tests:
+rule run_air_quality_tests:
     output:
         log_file=f"{LOGS_DIR}/air_quality_tests.log"
     params:
@@ -289,7 +289,7 @@ print('Quality check completed')
         """
 
 # Clean up rule (optional)
-rule clean:
+rule clean_air_quality:
     params:
         logs_dir=LOGS_DIR,
         processed_data_dir=PROCESSED_DATA_DIR,
@@ -310,7 +310,7 @@ rule clean:
         """
 
 # Help rule
-rule help:
+rule help_air_quality:
     params:
         logs_dir=LOGS_DIR
     conda:

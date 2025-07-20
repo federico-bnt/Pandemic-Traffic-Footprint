@@ -42,7 +42,7 @@ def get_relative_path_from_src_weather(abs_path):
     src_weather_dir = os.path.join(PROJECT_ROOT, 'src', 'weather')
     return os.path.relpath(abs_path, src_weather_dir)
 
-rule all:
+rule all_weather:
     input:
         os.path.join(PROCESSED_DATA_DIR, "merged_weather_data.csv"),
         os.path.join(RESULTS_DIR, "air_temperature_humidity_t_and_cohens_summary.csv"),
@@ -53,7 +53,7 @@ rule all:
         os.path.join(PLOTS_DIR, "annual_wind_speed_analysis.png")
 
 # TESTS RUN FIRST - All other rules depend on tests passing
-rule run_tests:
+rule run_weather_tests:
     output:
         os.path.join(LOGS_DIR, "tests_passed.txt")
     log:
@@ -191,7 +191,7 @@ rule test_only:
         echo "Weather tests completed successfully" > {output}
         """
 
-rule clean:
+rule clean_weather:
     shell:
         """
         rm -rf {LOGS_DIR}/*.log
