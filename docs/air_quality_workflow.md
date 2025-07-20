@@ -1,192 +1,161 @@
-# Air Quality Subworkflow Documentation
+# Air Quality Data Workflow
+
+This document describes the air quality data processing workflow for the Pandemic Traffic Footprint project.
 
 ## Overview
 
-This document describes the air quality data processing subworkflow implemented as part of the pandemic traffic footprint project. The workflow is designed to be modular, reproducible, and well-tested.
+The air quality workflow processes atmospheric monitoring data from Berlin's air quality monitoring network, focusing on key pollutants relevant to traffic-related emissions.
 
-## Architecture
-
-### Related Files
-
-1. **`workflow/rules/air_quality.smk`** - Main Snakemake workflow file
-2. **`workflow/config/config_air_quality.yaml`** - Configuration file with all parameters
-
-### Workflow Structure
-
-```
-Air Quality Workflow
-├── run_tests                   # Execute pytest on air quality tests
-├── preprocess_air_quality      # Clean and process raw data
-├── analyze_air_quality         # Perform statistical analysis
-├── visualize_air_quality       # Generate plots and visualizations
-└── quality_check              # Validate data quality metrics
-```
-
-## Features
-
-### 1. Automated Testing
-
-- Runs pytest on all test files in `tests/air_quality/` before processing
-- Ensures code quality and prevents regression
-- Logs test results for debugging
-
-### 2. Modular Processing
-
-- **Preprocessing**: Combines raw files, cleans data, handles missing values
-- **Analysis**: Statistical summaries, quality assessments, correlation analysis
-- **Visualization**: Box plots, seasonal patterns, hourly trends, correlation matrices
-
-### 3. Configuration Management
-
-- YAML-based configuration for all parameters
-- Relative paths constructed from workflow directory
-- Easy customization without code changes
-
-### 4. Resource Management
-
-- Configurable memory and thread allocation
-- Automatic memory scaling with retry attempts
-- Runtime limits to prevent hanging jobs
-
-### 5. Comprehensive Logging
-
-- All steps logged to `workflow/logs/`
-- Separate log files for each processing step
-- Error tracking and debugging support
-
-## Usage
-
-### Basic Execution
+## Quick Start
 
 ```bash
-# Navigate to workflow directory
-cd workflow
+# Activate environment
+conda activate ptf_env
 
-# Run complete workflow
-snakemake --snakefile rules/air_quality.smk \
-          --configfile config/config_air_quality.yaml \
-          --cores 4 \
-          --use-conda
+# Run complete air quality workflow from project root
+snakemake -s workflow/rules/air_quality.smk --directory workflow --use-conda -c 4
 
-# Run specific steps
-snakemake --snakefile rules/air_quality.smk run_tests
-snakemake --snakefile rules/air_quality.smk preprocess_air_quality
-snakemake --snakefile rules/air_quality.smk analyze_air_quality
-snakemake --snakefile rules/air_quality.smk visualize_air_quality
+# Or individual steps
+snakemake -s workflow/rules/air_quality.smk run_tests --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/air_quality.smk preprocess_air_quality --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/air_quality.smk analyze_air_quality --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/air_quality.smk visualize_air_quality --directory workflow --use-conda -c 4
 ```
 
-### Workflow Validation
+## Data Sources
 
-```bash
-# Check syntax
-snakemake --snakefile rules/air_quality.smk --lint
+- **Berlin Air Quality Monitoring Network (Berliner Luftgütemessnetz)**
+- **Time Period**: 2018, 2021, 2024
+- **Temporal Resolution**: Hourly measurements
+- **Spatial Coverage**: Multiple monitoring stations across Berlin
 
-# Dry run
-snakemake --snakefile rules/air_quality.smk --dry-run
+## Key Pollutants
 
-# View dependency graph
-snakemake --snakefile rules/air_quality.smk --dag | dot -Tpng > workflow_dag.png
-```
+The workflow focuses on traffic-related pollutants:
+
+1. **Particulate Matter**:
+
+   - PM2.5 (particles ≤ 2.5 μm) - Primary focus
+   - PM10 (particles ≤ 10 μm) - Secondary (high correlation with PM2.5)
+
+2. **Nitrogen Compounds**:
+
+   - NO2 (Nitrogen Dioxide) - Primary traffic indicator
+   - NO (Nitric Oxide) - Secondary (high correlation with NO2)
+   - NOx (Total Nitrogen Oxides)
+
+3. **Other Pollutants**:
+   - O3 (Ozone) - Secondary pollutant, temperature-dependent
+   - CO (Carbon Monoxide) - Direct traffic emission
+
+## Workflow Steps
+
+### 1. Data Preprocessing
+
+- **Input**: Raw air quality CSV files
+- **Processing**:
+  - Data cleaning and validation
+  - Temporal alignment (hourly aggregation)
+  - Station metadata integration
+  - Missing data handling
+  - Outlier detection and treatment
+- **Output**: `data/processed/air_quality/processed_air_quality_data.csv`
+
+### 2. Exploratory Data Analysis
+
+- **Statistical summaries** by pollutant and time period
+- **Temporal pattern analysis** (seasonal, daily cycles)
+- **Spatial analysis** across monitoring stations
+- **Data quality assessment** (completeness, outliers)
+- **Output**: `results/air_quality_eda/analysis_summary_report.md`
+
+### 3. Visualization
+
+- **Pollutant comparison boxplots** across pandemic periods
+- **Time series plots** showing temporal trends
+- **Correlation heatmaps** between pollutants
+- **Spatial distribution maps** (if station coordinates available)
+- **Output**: `results/air_quality_eda/plots/`
+
+## Expected Patterns
+
+### Pre-Pandemic (2018)
+
+- Normal seasonal patterns (higher PM in winter, higher O3 in summer)
+- Clear weekday/weekend differences
+- Traffic-correlated NOx and PM patterns
+
+### During Pandemic (2021)
+
+- Reduced NOx and PM levels due to lockdowns
+- Altered temporal patterns (less pronounced rush hour peaks)
+- Potentially higher O3 due to reduced NOx titration
+
+### Post-Pandemic (2024)
+
+- Recovery toward pre-pandemic levels
+- Possible long-term changes in mobility patterns
+- New baselines for pollution levels
 
 ## Configuration
 
-### Key Parameters
+Air quality workflow settings are defined in `workflow/config/config_air_quality.yaml`:
 
-| Parameter            | Description                    | Default                               |
-| -------------------- | ------------------------------ | ------------------------------------- |
-| `conda_env`          | Path to conda environment file | `../../environment.yml`               |
-| `raw_data_dir`       | Input data directory           | `../../data/raw/air_quality`          |
-| `processed_data_dir` | Processed data output          | `../../data/processed/air_quality`    |
-| `results_dir`        | Analysis results directory     | `../../results/air_quality_eda`       |
-| `plots_dir`          | Visualization output           | `../../results/air_quality_eda/plots` |
-| `threads`            | Number of processing threads   | `4`                                   |
-| `memory_limit`       | Memory limit for processing    | `8GB`                                 |
-
-### Quality Thresholds
-
-- **Data Completeness**: Minimum 80% complete data required
-- **Outlier Percentage**: Maximum 5% outliers allowed
-- **File Validation**: Automatic checks for required input files
+```yaml
+# Key parameters
+temporal_resolution: "hourly"
+minimum_completeness: 0.7
+outlier_threshold: 3.0
+target_pollutants: ["PM2.5", "NO2", "O3", "CO"]
+```
 
 ## Output Files
 
-### Processed Data
+```
+data/processed/air_quality/
+└── processed_air_quality_data.csv    # Clean, processed air quality data
 
-- `processed_air_quality_data.csv` - Cleaned and standardized dataset
+results/air_quality_eda/
+├── analysis_summary_report.md        # Statistical summary report
+└── plots/
+    ├── pollutant_comparison_boxplots.png
+    ├── temporal_trends_2018_2024.png
+    └── pollutant_correlation_matrix.png
 
-### Analysis Results
-
-- `summary_statistics.csv` - Descriptive statistics for all variables
-- `analysis_summary_report.md` - Comprehensive analysis report
-- `correlation_matrix.csv` - Correlation coefficients between pollutants
-
-### Visualizations
-
-- `pollutant_comparison_boxplots.png` - Comparative analysis plots
-- `seasonal_patterns.png` - Seasonal trend analysis
-- `hourly_patterns.png` - Diurnal variation patterns
-- `pollutant_correlations.png` - Correlation heatmaps
-
-### Log Files
-
-- `air_quality_tests.log` - Test execution results
-- `preprocess_air_quality.log` - Preprocessing step logs
-- `analyze_air_quality.log` - Analysis step logs
-- `visualize_air_quality.log` - Visualization step logs
-- `data_quality_check.log` - Quality validation results
-
-## Integration with Master Workflow
-
-This subworkflow is designed to integrate with the master Snakefile:
-
-```python
-# In main Snakefile
-include: "rules/air_quality.smk"
-include: "rules/traffic.smk"
-include: "rules/weather.smk"
-
-rule all:
-    input:
-        # Air quality outputs
-        rules.all_air_quality.output,
-        # Traffic outputs
-        rules.all_traffic.output,
-        # Weather outputs
-        rules.all_weather.output
+workflow/logs/
+├── air_quality_tests.log             # Test execution log
+├── preprocess_air_quality.log        # Preprocessing log
+├── analyze_air_quality.log           # Analysis log
+└── visualize_air_quality.log         # Visualization log
 ```
 
-## Dependencies
+## Data Quality Considerations
 
-### Python Packages
+- **Missing Data**: Handled through interpolation (short gaps) or exclusion (long gaps)
+- **Outliers**: Identified using statistical methods and domain knowledge
+- **Station Consistency**: Ensure consistent measurement protocols across years
+- **Temporal Alignment**: Synchronize with traffic and weather data for integration
 
-- pandas >= 1.5.0
-- numpy >= 1.21.0
-- matplotlib >= 3.5.0
-- seaborn >= 0.11.0
-- pytest (for testing)
+## Integration Notes
 
-### System Requirements
+For cross-domain analysis with traffic and weather data:
 
-- Conda or Mamba for environment management
-- Snakemake >= 7.0
-- Minimum 8GB RAM recommended
-- 4+ CPU cores for optimal performance
+- Air quality data serves as the temporal backbone (highest coverage)
+- Pollutant selection focuses on traffic-related species
+- Temporal aggregation to hourly resolution for consistency
+- Missing data patterns considered in correlation analysis
 
 ## Troubleshooting
 
-### Common Issues
+Common issues and solutions:
 
-1. **Memory Errors**: Increase `memory_limit` in config file
-2. **Test Failures**: Check test logs in `workflow/logs/air_quality_tests.log`
-3. **Missing Files**: Verify input data exists in `data/raw/air_quality/`
-4. **Environment Issues**: Ensure conda environment is activated
+1. **Memory Issues**: Reduce batch size or increase memory allocation
+2. **Missing Files**: Check raw data availability in `data/raw/air_quality/`
+3. **Date Parsing Errors**: Verify date format consistency across years
+4. **Test Failures**: Run `pytest tests/air_quality/` for detailed error messages
 
-### Debug Mode
+## References
 
-```bash
-# Run with verbose output
-snakemake --snakefile rules/air_quality.smk --verbose
-
-# Check specific rule logs
-cat workflow/logs/preprocess_air_quality.log
-```
+- Berlin Air Quality Monitoring: [Berliner Luftgütemessnetz](https://www.berlin.de/sen/uvk/umwelt/luftqualitaet/luftguetemes/)
+- WHO Air Quality Guidelines
+- EU Air Quality Directive 2008/50/EC

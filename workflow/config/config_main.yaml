@@ -1,0 +1,54 @@
+# Main workflow configuration
+# Combines settings from all subworkflows
+
+# Global settings
+project_name: "pandemic-traffic-footprint"
+analysis_years: [2018, 2021, 2024]
+
+# Environment setup
+conda_env: "../environment.yml"
+
+# Global paths (relative to workflow directory)
+logs_dir: "logs"
+results_base_dir: "../results"
+data_base_dir: "../data"
+
+# Integration settings
+integration:
+  output_dir: "../results/master_analysis"
+  master_dataset_dir: "../data/processed/master"
+  correlation_analysis: true
+  temporal_resolution: "hourly" # hourly aggregation for joining
+  missing_data_strategy: "left_join" # keep all air quality records
+
+# Data processing settings
+data_processing:
+  # Minimum data completeness required (30%)
+  min_completeness: 0.3
+
+  # Key metrics to focus on (based on correlation analysis)
+  focus_metrics:
+    # Focus on key pollutants, avoiding highly correlated pairs
+    # PM2.5 and PM10 are highly correlated (0.87) - choose PM2.5
+    # NO and NO2 are highly correlated (0.84) - choose NO2
+    air_quality: ["PM2.5", "NO2", "O3"] # Key pollutants with distinct patterns
+    traffic: ["q_kfz_det_hr", "v_kfz_det_hr", "q_pkw_det_hr", "q_lkw_det_hr"] # Total vehicles, speed, cars, trucks
+    weather: ["TT_TU", "RF_TU", "P_TU", "FF_TU"] # Temperature, humidity, pressure, wind speed
+
+# Visualization settings
+visualization:
+  correlation_plot:
+    figsize: [16, 12]
+    dpi: 300
+    color_palette: "RdBu_r"
+
+  pandemic_periods:
+    pre_covid: "Pre-pandemic"
+    during_covid: "During pandemic"
+    post_covid: "Post-pandemic"
+
+# Import subworkflow configurations
+subworkflows:
+  air_quality_config: "config_air_quality.yaml"
+  traffic_config: "config_traffic.yaml"
+  weather_config: "config_weather.yaml"

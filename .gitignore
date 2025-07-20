@@ -55,9 +55,6 @@ pip-wheel-metadata/
 /workflow/logs/
 .snakemake/
 
-# Ignore everything under processed/ and results/ except for .gitkeep files
-data/processed/**
-!data/processed/**/.gitkeep
-
-results/**
-!results/**/.gitkeep
+# Ignore generated output directories completely
+data/processed/
+results/

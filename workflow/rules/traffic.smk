@@ -50,7 +50,7 @@ os.makedirs(PLOTS_DIR, exist_ok=True)
 os.makedirs(LOGS_DIR, exist_ok=True)
 
 # Target rule - defines the final outputs of the workflow
-rule all:
+rule all_traffic:
     input:
         # Testing outputs
         f"{LOGS_DIR}/traffic_tests.log",
@@ -80,7 +80,7 @@ rule all:
         f"{PLOTS_DIR}/{config['trucks_plot']}"
 
 # Rule to run tests before any processing
-rule run_tests:
+rule run_traffic_tests:
     output:
         log_file=f"{LOGS_DIR}/traffic_tests.log"
     params:
