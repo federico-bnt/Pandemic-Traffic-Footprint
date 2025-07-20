@@ -15,10 +15,10 @@ From the project root:
 conda activate ptf_env
 
 # Run complete workflow (all subworkflows + integration)
-snakemake --directory workflow --use-conda -c 4
+snakemake --directory workflow -c 4
 
 # Run only integration (if subworkflows already completed)
-snakemake integration_only --directory workflow --use-conda -c 4
+snakemake integration_only --directory workflow -c 4
 
 # Complete project reset
 snakemake clean_everything --directory workflow --cores 1

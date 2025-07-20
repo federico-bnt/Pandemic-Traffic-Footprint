@@ -13,13 +13,13 @@ The air quality workflow processes atmospheric monitoring data from Berlin's air
 conda activate ptf_env
 
 # Run complete air quality workflow from project root
-snakemake -s workflow/rules/air_quality.smk --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/air_quality.smk --directory workflow -c 4
 
 # Or individual steps
-snakemake -s workflow/rules/air_quality.smk run_tests --directory workflow --use-conda -c 4
-snakemake -s workflow/rules/air_quality.smk preprocess_air_quality --directory workflow --use-conda -c 4
-snakemake -s workflow/rules/air_quality.smk analyze_air_quality --directory workflow --use-conda -c 4
-snakemake -s workflow/rules/air_quality.smk visualize_air_quality --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/air_quality.smk run_tests --directory workflow -c 4
+snakemake -s workflow/rules/air_quality.smk preprocess_air_quality --directory workflow -c 4
+snakemake -s workflow/rules/air_quality.smk analyze_air_quality --directory workflow -c 4
+snakemake -s workflow/rules/air_quality.smk visualize_air_quality --directory workflow -c 4
 ```
 
 ## Data Sources

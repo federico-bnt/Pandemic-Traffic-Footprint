@@ -13,13 +13,13 @@ The traffic workflow processes vehicle counting and speed data from Berlin's tra
 conda activate ptf_env
 
 # Run complete traffic workflow from project root
-snakemake -s workflow/rules/traffic.smk --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/traffic.smk --directory workflow -c 4
 
 # Or individual steps
-snakemake -s workflow/rules/traffic.smk run_tests --directory workflow --use-conda -c 4
-snakemake -s workflow/rules/traffic.smk process_traffic_data --directory workflow --use-conda -c 4
-snakemake -s workflow/rules/traffic.smk analyze_traffic_patterns --directory workflow --use-conda -c 4
-snakemake -s workflow/rules/traffic.smk create_traffic_visualizations --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/traffic.smk run_tests --directory workflow -c 4
+snakemake -s workflow/rules/traffic.smk process_traffic_data --directory workflow -c 4
+snakemake -s workflow/rules/traffic.smk analyze_traffic_patterns --directory workflow -c 4
+snakemake -s workflow/rules/traffic.smk create_traffic_visualizations --directory workflow -c 4
 ```
 
 ## Data Sources

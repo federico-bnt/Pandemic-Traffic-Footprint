@@ -136,7 +136,7 @@ The main workflow combines all three data domains (air quality, traffic, weather
 conda activate ptf_env
 
 # Run complete integrated analysis from project root
-snakemake --directory workflow --use-conda -c 4
+snakemake --directory workflow -c 4
 
 # Show help and available targets
 snakemake help --directory workflow --cores 1
@@ -158,13 +158,13 @@ Each data domain can be processed independently:
 
 ```bash
 # Air Quality Workflow
-snakemake -s workflow/rules/air_quality.smk --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/air_quality.smk --directory workflow -c 4
 
 # Traffic Workflow
-snakemake -s workflow/rules/traffic.smk --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/traffic.smk --directory workflow -c 4
 
 # Weather Workflow
-snakemake -s workflow/rules/weather.smk --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/weather.smk --directory workflow -c 4
 ```
 
 ### Integration-Only Workflow
@@ -172,7 +172,7 @@ snakemake -s workflow/rules/weather.smk --directory workflow --use-conda -c 4
 If subworkflows had been executed individually, you also have an option to only run the cross-domain integration based on the outputs from the previously executed subworkflows:
 
 ```bash
-snakemake integration_only --directory workflow --use-conda -c 4
+snakemake integration_only --directory workflow -c 4
 ```
 
 ## Detailed Workflow Documentation
@@ -243,7 +243,7 @@ For comprehensive workflow instructions, see the dedicated documentation:
 ### Reproducibility Checklist
 
 1. **Environment Setup**: Use `conda env create -f environment.yml`
-2. **Workflow Execution**: Run via Snakemake pipeline: `snakemake --directory workflow --use-conda -c 4`
+2. **Workflow Execution**: Run via Snakemake pipeline: `snakemake --directory workflow -c 4`
 3. **Testing**: Execute `pytest tests` to validate functionality
 4. **Clean Execution**: Use `snakemake clean_everything --directory workflow --cores 1` for fresh runs
 

@@ -13,13 +13,13 @@ The weather workflow processes meteorological data from Berlin weather stations,
 conda activate ptf_env
 
 # Run complete weather workflow from project root
-snakemake -s workflow/rules/weather.smk --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/weather.smk --directory workflow -c 4
 
 # Or individual steps
-snakemake -s workflow/rules/weather.smk run_tests --directory workflow --use-conda -c 4
-snakemake -s workflow/rules/weather.smk preprocess_weather --directory workflow --use-conda -c 4
-snakemake -s workflow/rules/weather.smk analyze_weather --directory workflow --use-conda -c 4
-snakemake -s workflow/rules/weather.smk visualize_weather --directory workflow --use-conda -c 4
+snakemake -s workflow/rules/weather.smk run_tests --directory workflow -c 4
+snakemake -s workflow/rules/weather.smk preprocess_weather --directory workflow -c 4
+snakemake -s workflow/rules/weather.smk analyze_weather --directory workflow -c 4
+snakemake -s workflow/rules/weather.smk visualize_weather --directory workflow -c 4
 ```
 
 ## Data Sources
