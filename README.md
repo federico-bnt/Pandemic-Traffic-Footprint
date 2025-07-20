@@ -249,11 +249,20 @@ For comprehensive workflow instructions, see the dedicated documentation:
 
 > All of the commands above are supposed to be **strictly** executed from the project root folder!
 
-### Cross-Platform Compatibility
+### Platform Compatibility
 
-- Tested on macOS, Linux, and Windows systems
-- All file paths use OS-agnostic relative references
-- Conda environment ensures consistent dependencies across platforms
+**Supported Systems:**
+
+- **Linux** ✅ (Fully supported)
+- **macOS** ✅ (Fully supported)
+- **Windows** ❌ (Not supported)
+
+**Important Notes:**
+
+- Our Snakemake workflows and tests currently work only on Linux-based systems and macOS
+- Execution on Windows is not supported and may result in unexpected behavior
+- **Windows Subsystem for Linux (WSL)**: Running the workflow via WSL might work, but this remains unverified and should be considered an optional workaround at your own risk
+- **Recommendation**: To ensure proper functionality, the workflow should be run on Linux/macOS or WSL (at your own risk)
 
 ---
 
